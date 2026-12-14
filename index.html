@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#06211a">
-<title>Christmas Quiz · Play</title>
+<title>WBD Christmas Quiz</title>
+<meta name="apple-mobile-web-app-title" content="WBD Quiz">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--night:#06211a;--berry:#c8102e;--gold:#f6c344;--ink:#13221c;--red:#e21b3c;--blue:#1368ce;--yellow:#d89e00;--green:#26890c}
@@ -58,6 +63,11 @@ button{font:inherit;cursor:pointer}
 .rnext{max-width:none;min-height:34vh;font-size:34px;border-radius:24px}
 .rrow{display:flex;gap:12px;width:100%}.rrow .btn{flex:1;margin:0}
 .btn:disabled{opacity:.5}.lnk{background:none;border:0;color:#ffffff99;text-decoration:underline;font:inherit;margin-top:8px}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}}
+.rounds{display:grid;gap:8px;width:100%;max-width:340px;margin:4px auto 14px}
+.rnd{display:flex;align-items:center;gap:12px;background:#ffffff12;border:1px solid #ffffff1f;border-radius:14px;padding:9px 14px;text-align:left;animation:drop .5s both}
+.rnd .ri{font-size:26px;width:32px;text-align:center}.rnd .rt{display:flex;flex-direction:column;font-weight:600;font-size:17px;line-height:1.2}
+.rnd small{font-size:12px;font-weight:500;color:#f6c344;letter-spacing:.06em;text-transform:uppercase}
 .btn.ghost{background:transparent;border:2px solid #ffffff55;color:#fff;box-shadow:none;margin-top:12px}
 .elfbox{display:flex;align-items:center;gap:10px;margin:12px auto 4px;font-size:18px;font-weight:600;cursor:pointer;justify-content:center}
 .elfbox input{width:24px;height:24px;accent-color:#2fb36b;margin:0}
@@ -108,6 +118,8 @@ function hotPop(n,k){if(!CLOUDM)return;const key=k===5?'sticker5':'sticker';stic
     document.body.appendChild(el);buzz([80,50,80,50,160]);const hide=()=>{el.classList.add('out');setTimeout(()=>el.remove(),400)};el.onclick=hide;setTimeout(hide,4200)})}
 const ELF=["the Tinsel Muncher", "Sparkle-Socks", "Jingle Pants", "the Mince Pie Bandit", "Twinkletoes", "the Bauble Juggler", "Sugarplum McSnuggles", "the Sprout Dodger", "Frosty-Fingers", "the Gingerbread Hoarder", "Pudding-Pockets", "the Cracker Snapper", "Wrapping-Paper Ninja", "the Candy Cane Crusher", "Snowflake Sniffer", "the Eggnog Guzzler", "Merry McJingles", "the Chimney Inspector", "Glitter-Britches", "the Stocking Stuffer", "Holly Jolly Wobblebottom", "the Reindeer Whisperer", "Cinnamon Sparklebum", "the Sleigh Mechanic", "Figgy McPudding", "the Mistletoe Lurker", "Tangled-Fairy-Lights", "the Turkey Tickler", "Pickle Ornament Finder", "the Elf on the Shelf", "Snowball Sniper", "the Present Peeker", "Buttons McFroststorm", "the Yule Log Roller", "Pine-Needle Picker", "the Naughty-List Negotiator"];
 function elfUp(n){return n+' '+ELF[Math.floor(Math.random()*ELF.length)]}
+const ROUNDS=[{"title": "Christmas Crackers", "icon": "🎅"}, {"title": "The Year That Was: 2026", "icon": "🌍"}, {"title": "Celebrations Around the World", "icon": "🪔"}, {"title": "Flow Ho Ho!", "icon": "🔬"}];
+function roundsHtml(){return ROUNDS.length?`<div class="rounds">${ROUNDS.map((r,i)=>`<div class="rnd" style="animation-delay:${.1+i*.08}s"><span class="ri">${r.icon||''}</span><span class="rt"><small>Round ${i+1}</small>${esc(r.title)}</span></div>`).join('')}</div>`:''}
 function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 async function doJoin(name){
   if(CLOUDM){const pid=(me&&me.pid)||Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -129,7 +141,7 @@ function onCloudState(){const s=tree||{};
   if((s.view==='tie'||s.view==='tiedone')&&myGuess!=null)mine.guess=myGuess;
   st={...s,view:s.view||'lobby',me:mine};show()}
 function joinView(msg,pre){pre=pre||me;
-  $('#main').innerHTML=`<div class="center"><h1>Christmas<br>Quiz</h1><div class="shapes">${[0,1,2,3].map(i=>`<span class="c${i}">${shape(i)}</span>`).join('')}</div><p class="soft">Enter your player name to join</p><input id="nm" maxlength="24" placeholder="Player name" autocomplete="off" enterkeyhint="go" value="${esc(pre?(pre.base||pre.name):'')}"><label class="elfbox"><input type="checkbox" id="elf" ${pre&&pre.elf?'checked':''}><span>🧝 Elf up my name</span></label><button class="btn" id="go">Join the quiz</button><p class="soft" id="err">${esc(msg||'')}</p></div>`;
+  $('#main').innerHTML=`<div class="center"><h1>Christmas<br>Quiz</h1><div class="shapes">${[0,1,2,3].map(i=>`<span class="c${i}">${shape(i)}</span>`).join('')}</div>${roundsHtml()}<p class="soft">Enter your player name to join</p><input id="nm" maxlength="24" placeholder="Player name" autocomplete="off" enterkeyhint="go" value="${esc(pre?(pre.base||pre.name):'')}"><label class="elfbox"><input type="checkbox" id="elf" ${pre&&pre.elf?'checked':''}><span>🧝 Elf up my name</span></label><button class="btn" id="go">Join the quiz</button><p class="soft" id="err">${esc(msg||'')}</p></div>`;
   const go=async()=>{const base=$('#nm').value.trim();if(!base){$('#err').textContent='Please type your player name.';return}
     const elf=$('#elf').checked,name=elf?(pre&&pre.elf&&pre.base===base&&pre.name?pre.name:elfUp(base)):base;if(me&&me.pid&&CLOUDM)fetch(fbu('in/players/'+me.pid),{method:'DELETE'}).catch(()=>{});me=null;
     $('#go').disabled=true;try{me=await doJoin(name);me.base=base;me.elf=elf;me.fresh=elf;saveMe();connect()}catch(e){$('#go').disabled=false;$('#err').textContent='Could not join: '+(e.message||'check your connection')}};
@@ -151,7 +163,7 @@ function points(){const p=st&&st.me;const el=$('#pts');if(p&&p.score!=null){el.h
 function show(){cancelAnimationFrame(timerRaf);points();const s=st,m=$('#main'),mine=s.me||{};
   if(mine.name)$('#myname').textContent=mine.name;
   switch(s.view){
-  case 'lobby':m.innerHTML=`<div class="center"><h2>You’re in!</h2>${me.elf?`<p class="soft">Your elf name is</p><div class="elfname">🧝 ${esc(me.name)}</div><p class="soft">Look for it on the big screen.</p>`:`<p class="soft">Look for <b>${esc(me.name)}</b> on the big screen.</p>`}<div class="spin"></div><p class="soft">Waiting for the host to start…</p>${CLOUDM?'<button class="btn ghost" id="chg">Change name</button>':''}</div>`;if(CLOUDM)$('#chg').onclick=()=>{es.close();joinView('',me)};break;
+  case 'lobby':m.innerHTML=`<div class="center"><h2>You’re in!</h2>${me.elf?`<p class="soft">Your elf name is</p><div class="elfname">🧝 ${esc(me.name)}</div><p class="soft">Look for it on the big screen.</p>`:`<p class="soft">Look for <b>${esc(me.name)}</b> on the big screen.</p>`}<div class="spin"></div><p class="soft">Waiting for the host to start…</p>${roundsHtml()}${CLOUDM?'<button class="btn ghost" id="chg">Change name</button>':''}</div>`;if(CLOUDM)$('#chg').onclick=()=>{es.close();joinView('',me)};break;
   case 'intro':m.innerHTML=`<div class="center"><p class="soft">Round ${s.round}</p><h2>${esc(s.title)}</h2><p class="soft">Get ready!</p></div>`;buzz(40);break;
   case 'read':m.innerHTML=`<div class="center"><p class="soft">Question ${s.qnum}</p><div class="q">${esc(s.q)}</div><p class="soft">Answers coming up…</p></div>`;break;
   case 'answer':{const mineP=picked[s.qid]??(mine.answered!=null?mine.answered:null);
