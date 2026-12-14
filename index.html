@@ -53,6 +53,11 @@ button{font:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 #myname{display:inline-block;max-width:62vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.remote{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;padding:10px 0}
+.remote .rw{font-size:18px;text-align:center}.remote .rc{font-size:22px;font-weight:700;color:#ffd54a;margin:0}
+.rnext{max-width:none;min-height:34vh;font-size:34px;border-radius:24px}
+.rrow{display:flex;gap:12px;width:100%}.rrow .btn{flex:1;margin:0}
+.btn:disabled{opacity:.5}.lnk{background:none;border:0;color:#ffffff99;text-decoration:underline;font:inherit;margin-top:8px}
 .btn.ghost{background:transparent;border:2px solid #ffffff55;color:#fff;box-shadow:none;margin-top:12px}
 .elfbox{display:flex;align-items:center;gap:10px;margin:12px auto 4px;font-size:18px;font-weight:600;cursor:pointer;justify-content:center}
 .elfbox input{width:24px;height:24px;accent-color:#2fb36b;margin:0}
@@ -87,7 +92,7 @@ const CFG={db:"https://wbdquiz-default-rtdb.europe-west1.firebasedatabase.app",g
 const H=new URLSearchParams(location.hash.slice(1));
 const DB=(()=>{let d=H.get('db')||(/^__/.test(CFG.db)?'':CFG.db);d=d.trim().replace(/\/+$/,'');if(d&&!/^https?:\/\//.test(d))d='https://'+d;return d})();
 const GAME=(H.get('g')||CFG.game||'XMAS').replace(/[^A-Za-z0-9_-]/g,'');
-const CLOUDM=!!DB;
+const CLOUDM=!!DB,REMOTE=H.get('remote')==='1'&&CLOUDM;
 const LS=CLOUDM?'xq.cloud.'+GAME:'xq.me';
 let me=null;try{me=JSON.parse(localStorage.getItem(LS))}catch(e){}
 let st=null,picked={},es=null,timerRaf=0,myGuess=null,tree={};
@@ -174,7 +179,24 @@ async function answer(qid,o){if(picked[qid]!=null)return;picked[qid]=o;buzz(30);
 function welcomeView(){$('#main').innerHTML=`<div class="center"><h1>Welcome back!</h1><p class="soft">Last time you played as</p><div class="elfname">${esc(me.name)}</div><button class="btn" id="cont">Continue as ${esc(me.base||me.name)}</button><button class="btn ghost" id="chg">Change name</button><p class="soft" id="err"></p></div>`;
   $('#cont').onclick=async()=>{$('#cont').disabled=true;try{const keep=me;me=await doJoin(keep.name);me.base=keep.base;me.elf=keep.elf;saveMe();connect()}catch(e){$('#cont').disabled=false;$('#err').textContent='Could not join: '+(e.message||'check your connection')}};
   $('#chg').onclick=()=>joinView('',me)}
-(async()=>{if(!(me&&me.pid))return joinView();if(!CLOUDM)return connect();
+function remoteView(){let pin='';try{pin=localStorage.getItem('xmasRemotePin.'+GAME)||''}catch(e){}
+  const m=$('#main');$('#myname').textContent='Host remote';let nav={},pending=0,tm=0;
+  const draw=()=>{if(!pin){m.innerHTML=`<div class="center"><h1>Host remote</h1><p class="soft">Enter the PIN shown in host controls on the laptop.</p><input id="pin" inputmode="numeric" maxlength="6" placeholder="PIN" autocomplete="off"><button class="btn" id="pgo">Connect</button><p class="soft" id="err"></p></div>`;
+      $('#pgo').onclick=()=>{const v=$('#pin').value.trim();if(!v)return;pin=v;send('ping',true)};return}
+    m.innerHTML=`<div class="remote"><p class="soft rw">${esc(nav.where||'Waiting for the laptop…')}</p>${nav.cnt?`<p class="rc">${esc(nav.cnt)}</p>`:''}
+      <button class="btn rnext" id="rn"${pending?' disabled':''}>${esc(nav.next||'Next')}</button>
+      <div class="rrow"><button class="btn ghost" id="rb"${nav.back?'':' disabled'}>Back</button><button class="btn ghost" id="rm">Music on/off</button></div>
+      <button class="lnk" id="rout">Forget PIN</button><p class="soft" id="err"></p></div>`;
+    $('#rn').onclick=()=>send('next');$('#rb').onclick=()=>send('back');$('#rm').onclick=()=>send('music');$('#rout').onclick=()=>{pin='';try{localStorage.removeItem('xmasRemotePin.'+GAME)}catch(e){}draw()}};
+  const send=async(a,first)=>{const n=Date.now();pending=n;draw();buzz(30);
+    try{await put('in/remote',{a,n,pin})}catch(e){}
+    clearTimeout(tm);tm=setTimeout(()=>{if(pending!==n)return;pending=0;if(first){pin='';draw();$('#err').textContent='Wrong PIN, or the laptop isn’t connected.'}else{draw();$('#err').textContent='The laptop didn’t respond. Check its connection.'}},3500)};
+  const es2=new EventSource(fbu('state/nav'));let t={};
+  const h=patch=>e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}if(!d||typeof d.path!=='string')return;t=applyFb(t,d.path,d.data,patch);nav=t||{};
+    if(pending&&nav.ack>=pending){pending=0;clearTimeout(tm);try{localStorage.setItem('xmasRemotePin.'+GAME,pin)}catch(e){}}draw()};
+  es2.addEventListener('put',h(false));es2.addEventListener('patch',h(true));es2.onopen=()=>$('#dot').classList.remove('off');es2.onerror=()=>$('#dot').classList.add('off');
+  draw()}
+(async()=>{if(REMOTE)return remoteView();if(!(me&&me.pid))return joinView();if(!CLOUDM)return connect();
   let s=null;try{s=await (await fetch(fbu('state'))).json()}catch(e){}
   if(s&&s.epoch&&me.epoch===s.epoch&&s.view&&s.view!=='lobby')return connect();
   welcomeView()})();
