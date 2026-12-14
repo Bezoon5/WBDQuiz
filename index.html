@@ -68,7 +68,7 @@ const OK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" 
 const NO='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10]||'th');
 // Online mode: the database address and game code come from the link (#g=CODE&db=...) or from CFG below.
-const CFG={db:'__DB__',game:'XMAS'};
+const CFG={db:"https://wbdquiz-default-rtdb.europe-west1.firebasedatabase.app",game:'XMAS'};
 const H=new URLSearchParams(location.hash.slice(1));
 const DB=(()=>{let d=H.get('db')||(/^__/.test(CFG.db)?'':CFG.db);d=d.trim().replace(/\/+$/,'');if(d&&!/^https?:\/\//.test(d))d='https://'+d;return d})();
 const GAME=(H.get('g')||CFG.game||'XMAS').replace(/[^A-Za-z0-9_-]/g,'');
