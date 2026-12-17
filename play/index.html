@@ -94,6 +94,28 @@ html[data-theme=wbd] .rnd small{color:#8fb3ff}
 html[data-theme=wbd] input[type=checkbox],html[data-theme=wbd] input[type=radio]{accent-color:#2f6df0}
 html[data-theme=wbd] select{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(160,190,255,.25)}
 html[data-theme=wbd] select option{color:#000}
+/* 1.2: teams, answer types, power-ups, self-paced */
+.tpick{width:100%;max-width:340px;margin:6px auto}.tpick .soft{margin-bottom:8px}
+.tps{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tp{border:2px solid var(--tc);background:transparent;color:#fff;border-radius:14px;padding:12px 8px;font-weight:700;font-size:17px}
+.tp.on{background:var(--tc);box-shadow:0 4px 14px #0006}
+.tline{display:flex;align-items:center;gap:8px;justify-content:center;font-weight:700;font-size:18px}.tline span{width:14px;height:14px;border-radius:50%;background:var(--tc)}
+.ansbox{flex:1;display:flex;flex-direction:column;min-height:0}
+.tin{gap:12px}.tin input{max-width:none}
+.pic{text-align:center;font-weight:600;margin:8px 0 0;opacity:.9}
+.dblb{display:block;margin:0 auto 10px;border:2px solid #ffd60a;background:transparent;color:#ffd60a;border-radius:20px;padding:8px 18px;font-weight:700;font-size:16px}
+.dblb.on{background:#ffd60a;color:#2b1d00;box-shadow:0 0 18px #ffd60a88}
+.lockt{font-size:26px;font-weight:700;background:#ffffff1c;border-radius:16px;padding:14px 20px;max-width:100%;word-break:break-word}
+.pu{font-weight:700;background:#0000002e;border-radius:12px;padding:4px 12px}
+.ansl{font-size:19px;max-width:100%;word-break:break-word}
+.ordh{text-align:center;margin:0 0 8px}
+.ord{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
+.ot{border:0;border-radius:14px;color:#fff;display:flex;align-items:center;gap:12px;padding:12px 14px;font-weight:600;font-size:18px;text-align:left;flex:1;max-height:86px;box-shadow:inset 0 -5px 0 #0003;transition:opacity .2s}
+.ot svg{width:26px;height:26px;flex:none}.ot span{flex:1}.ot b{width:34px;height:34px;border-radius:50%;background:#fff;color:#0b1b3f;display:grid;place-items:center;flex:none}
+.ot.done{opacity:.55}
+.orow{display:flex;gap:10px;margin-top:10px}.orow .btn{margin:0;flex:1}
+.sp{text-align:center;margin-bottom:8px}.spic{display:block;max-width:100%;max-height:30vh;margin:10px auto 0;border-radius:14px;background:#fff;object-fit:contain}
+.res .btn{max-width:300px}
 </style>
 </head>
 <body>
@@ -111,16 +133,35 @@ const OK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" 
 const NO='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10]||'th');
 // Online mode: the database address and game code come from the link (#g=CODE&db=...) or from CFG below.
-const CFG={db:"https://wbdquiz-default-rtdb.europe-west1.firebasedatabase.app",game:'QUIZ'};
+const CFG={db:"https://wbdquiz-default-rtdb.europe-west1.firebasedatabase.app",game:'QUIZ',key:"",authBase:""};
 const H=new URLSearchParams(location.hash.slice(1));
 const DB=(()=>{let d=H.get('db')||(/^__/.test(CFG.db)?'':CFG.db);d=d.trim().replace(/\/+$/,'');if(d&&!/^https?:\/\//.test(d))d='https://'+d;return d})();
-const GAME=(H.get('g')||CFG.game||'QUIZ').replace(/[^A-Za-z0-9_-]/g,'');
+const SELF=(H.get('s')||'').replace(/[^A-Za-z0-9_-]/g,'');
+const GAME=(SELF||H.get('g')||CFG.game||'QUIZ').replace(/[^A-Za-z0-9_-]/g,'');
 const CLOUDM=!!DB,REMOTE=H.get('remote')==='1'&&CLOUDM;
 const LS=CLOUDM?'qs.cloud.'+GAME:'qs.me';
 let me=null;try{me=JSON.parse(localStorage.getItem(LS))}catch(e){}
-let st=null,picked={},es=null,timerRaf=0,myGuess=null,tree={};
+let st=null,picked={},es=null,timerRaf=0,myGuess=null,tree={},dblArm=false,dblQ=null;
 const fbu=p=>`${DB}/games/${GAME}/${p}.json`;
-const put=(p,b)=>fetch(fbu(p),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const put=async(p,b)=>fetch(await withAuth(fbu(p)),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+/* Firebase sign-in (1.2). With a Web API key set, each device signs in anonymously (no account, nothing to type)
+   and sends its token with every database request, so the database rules can lock games to their host. */
+const AUTH={key:/^__/.test(CFG.key)?'':CFG.key,base:/^__/.test(CFG.authBase)?'':CFG.authBase,tok:'',exp:0,uid:'',rt:'',p:null};
+try{const a=JSON.parse(localStorage.getItem('wbdq.auth')||'null');if(a&&a.key===AUTH.key)Object.assign(AUTH,{tok:a.tok,exp:a.exp,uid:a.uid,rt:a.rt})}catch(e){}
+function authTok(force){if(!AUTH.key)return Promise.resolve('');if(!force&&AUTH.tok&&Date.now()<AUTH.exp-120000)return Promise.resolve(AUTH.tok);
+  return AUTH.p||(AUTH.p=(async()=>{const ib=AUTH.base||'https://identitytoolkit.googleapis.com',sb=AUTH.base||'https://securetoken.googleapis.com',k=encodeURIComponent(AUTH.key);
+    try{let tok,rt,uid,ex;
+      if(AUTH.rt){const r=await fetch(`${sb}/v1/token?key=${k}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(AUTH.rt)});if(r.ok){const j=await r.json();tok=j.id_token;rt=j.refresh_token;uid=j.user_id;ex=+j.expires_in}}
+      if(!tok){const r=await fetch(`${ib}/v1/accounts:signUp?key=${k}`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'});if(!r.ok)throw new Error('sign-in refused ('+r.status+')');const j=await r.json();tok=j.idToken;rt=j.refreshToken;uid=j.localId;ex=+j.expiresIn}
+      Object.assign(AUTH,{tok,rt,uid,exp:Date.now()+(ex||3600)*1000});try{localStorage.setItem('wbdq.auth',JSON.stringify({key:AUTH.key,tok,rt,uid,exp:AUTH.exp}))}catch(e){}return tok}
+    catch(e){console.warn('Sign-in failed',e);return''}finally{AUTH.p=null}})())}
+const withAuth=async u=>{const t=await authTok();return t?u+(u.includes('?')?'&':'?')+'auth='+encodeURIComponent(t):u};
+/* a live stream that signs in again when its token runs out */
+function liveStream(url,onEv,onState){let es=null,closed=false;
+  const open=async(force)=>{if(force)await authTok(true);if(closed)return;const u=await withAuth(url);if(closed)return;if(es)es.close();es=new EventSource(u);
+    es.addEventListener('put',e=>onEv(e,false));es.addEventListener('patch',e=>onEv(e,true));es.addEventListener('auth_revoked',()=>open(true));es.addEventListener('cancel',()=>onState&&onState('denied'));
+    es.onopen=()=>onState&&onState('open');es.onerror=()=>onState&&onState('error')};
+  open();return{close(){closed=true;if(es)es.close()}}}
 const saveMe=()=>{try{localStorage.setItem(LS,JSON.stringify(me))}catch(e){}};
 const forget=()=>{me=null;try{localStorage.removeItem(LS)}catch(e){}};
 const THEMES={
@@ -155,17 +196,19 @@ spooky:{label:'Give me a spooky name',emoji:'🧛',intro:'Your spooky name is',l
 let INFO={title:'Quiz',theme:'wbd',fun:'',rounds:[]},ROUNDS=[];
 function applyTh(id){const T=THEMES[id]||THEMES.wbd;INFO.theme=id;document.documentElement.dataset.theme=THEMES[id]?id:'wbd';const r=document.documentElement.style;r.setProperty('--bgimg',T.bg);r.setProperty('--night',T.night);r.setProperty('--gold',T.gold);document.body.style.color=T.text;document.querySelector('meta[name=theme-color]').content=T.night}
 applyTh('wbd');
-function setInfo(i){if(!i||typeof i!=='object')return;if(i.title)INFO.title=String(i.title);if('fun' in i)INFO.fun=FUN[i.fun]?i.fun:'';if(Array.isArray(i.rounds))ROUNDS=INFO.rounds=i.rounds;if(i.theme)applyTh(i.theme);document.title=INFO.title;if(!me||!me.name)$('#myname').textContent=INFO.title}
+function setInfo(i){if(!i||typeof i!=='object')return;if(i.title)INFO.title=String(i.title);if('fun' in i)INFO.fun=FUN[i.fun]?i.fun:'';if(Array.isArray(i.rounds))ROUNDS=INFO.rounds=i.rounds;if('teams' in i)INFO.teams=Array.isArray(i.teams)&&i.teams.length?i.teams.map(String):null;if(i.theme)applyTh(i.theme);document.title=INFO.title;if(!me||!me.name)$('#myname').textContent=INFO.title}
 const FN=()=>FUN[INFO.fun]||FUN.general;
 function elfUp(n){const L=FN().list;return n+' '+L[Math.floor(Math.random()*L.length)]}
 function roundsHtml(){return ROUNDS.length?`<div class="rounds">${ROUNDS.map((r,i)=>`<div class="rnd" style="animation-delay:${.1+i*.08}s"><span class="ri">${r.icon||''}</span><span class="rt"><small>Round ${i+1}</small>${esc(r.title)}</span></div>`).join('')}</div>`:''}
 function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
-async function doJoin(name){
-  const pid=(me&&me.pid)||Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,'0')).join('');
-    const r=await put('in/players/'+pid,{name:name.slice(0,44),t:{'.sv':'timestamp'}});if(!r.ok)throw new Error('the quiz is not open yet');
+async function doJoin(name,team){
+  if(AUTH.key&&!(await authTok()))throw new Error('could not sign in');
+  const pid=AUTH.key?AUTH.uid:(me&&me.pid)||Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,'0')).join('');
+    const body={name:name.slice(0,44),t:{'.sv':'timestamp'}};if(team!=null)body.team=team;
+    const r=await put('in/players/'+pid,body);if(!r.ok)throw new Error('the quiz is not open yet');
     let ep=null;try{const s=await (await fetch(fbu('state/epoch'))).json();ep=s}catch(e){}
-    return{pid,name:name.slice(0,44),epoch:ep}}
-function sendAnswer(qid,o){return put(`in/answers/${qid}/${me.pid}`,{o,t:{'.sv':'timestamp'}})}
+    return{pid,name:name.slice(0,44),epoch:ep,team}}
+function sendAnswer(qid,o,d){const b={o,t:{'.sv':'timestamp'}};if(d)b.d=1;return put(`in/answers/${qid}/${me.pid}`,b)}
 function sendTie(g){return put('in/tie/'+me.pid,{g})}
 function applyFb(t,path,data,patch){const ks=path.split('/').filter(Boolean);if(!ks.length)return patch?Object.assign(t&&typeof t==='object'?t:{},data):(data&&typeof data==='object'?data:{});
   let n=t;for(let i=0;i<ks.length-1;i++){if(!n[ks[i]]||typeof n[ks[i]]!=='object')n[ks[i]]={};n=n[ks[i]]}const k=ks[ks.length-1];
@@ -183,53 +226,95 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 function codeView(){let last='';try{last=localStorage.getItem('qs.lastCode')||''}catch(e){}
   $('#main').innerHTML=`<div class="center"><h1>Join the quiz</h1><div class="shapes">${[0,1,2,3].map(i=>`<span class="c${i}">${shape(i)}</span>`).join('')}</div><p class="soft">Type the game code shown on the big screen</p><input id="gc" maxlength="20" placeholder="Game code" autocomplete="off" autocapitalize="characters" enterkeyhint="go" value="${esc(last)}" style="text-transform:uppercase;letter-spacing:.15em"><button class="btn" id="gcgo">Next</button><p class="soft" id="err"></p>${APPMODE?'<a class="homeL" href="../">‹ Back to Home</a>':''}</div>`;
   const go=async()=>{const c=$('#gc').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'');if(!c){$('#err').textContent='Please type the game code.';return}
-    try{const r=await fetch(`${DB}/games/${c}/info.json`);const j=await r.json();if(!j){$('#err').textContent='No quiz found with that code. Check the big screen.';return}}catch(e){$('#err').textContent='Could not connect. Check your internet connection.';return}
+    try{const r=await fetch(`${DB}/games/${c}/info.json`);const j=await r.json();if(!j){const o=await (await fetch(`${DB}/games/${c}/self/open.json`)).json();if(o){location.replace('#s='+c);location.reload();return}$('#err').textContent='No quiz found with that code. Check the big screen.';return}}catch(e){$('#err').textContent='Could not connect. Check your internet connection.';return}
     try{localStorage.setItem('qs.lastCode',c)}catch(e){}location.replace('#g='+c);location.reload()};
   $('#gcgo').onclick=go;$('#gc').onkeydown=e=>{if(e.key==='Enter')go()}}
 function joinView(msg,pre){show.last='';pre=pre||me;
-  $('#main').innerHTML=`<div class="center"><h1>${esc(INFO.title)}</h1><div class="shapes">${[0,1,2,3].map(i=>`<span class="c${i}">${shape(i)}</span>`).join('')}</div>${roundsHtml()}<p class="soft">Enter your player name to join</p><input id="nm" maxlength="24" placeholder="Player name" autocomplete="off" enterkeyhint="go" value="${esc(pre?(pre.base||pre.name):'')}">${INFO.fun?`<label class="elfbox"><input type="checkbox" id="elf" ${pre&&pre.elf?'checked':''}><span>${FN().emoji} ${esc(FN().label)}</span></label>`:''}<button class="btn" id="go">Join the quiz</button><p class="soft" id="err">${esc(msg||'')}</p></div>`;
+  $('#main').innerHTML=`<div class="center"><h1>${esc(INFO.title)}</h1><div class="shapes">${[0,1,2,3].map(i=>`<span class="c${i}">${shape(i)}</span>`).join('')}</div>${roundsHtml()}<p class="soft">Enter your player name to join</p><input id="nm" maxlength="24" placeholder="Player name" autocomplete="off" enterkeyhint="go" value="${esc(pre?(pre.base||pre.name):'')}">${teamPick(pre&&pre.team)}${INFO.fun?`<label class="elfbox"><input type="checkbox" id="elf" ${pre&&pre.elf?'checked':''}><span>${FN().emoji} ${esc(FN().label)}</span></label>`:''}<button class="btn" id="go">Join the quiz</button><p class="soft" id="err">${esc(msg||'')}</p></div>`;
   const go=async()=>{const base=$('#nm').value.trim();if(!base){$('#err').textContent='Please type your player name.';return}
-    const elf=!!($('#elf')&&$('#elf').checked),name=elf?(pre&&pre.elf&&pre.base===base&&pre.name?pre.name:elfUp(base)):base;if(me&&me.pid&&CLOUDM)fetch(fbu('in/players/'+me.pid),{method:'DELETE'}).catch(()=>{});me=null;
-    $('#go').disabled=true;try{me=await doJoin(name);me.base=base;me.elf=elf;me.fresh=elf;saveMe();connect()}catch(e){$('#go').disabled=false;$('#err').textContent='Could not join: '+(e.message||'check your connection')}};
-  $('#go').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()}}
+    const team=INFO.teams?pickedTeam():null;if(INFO.teams&&team==null){$('#err').textContent='Pick your team.';return}
+    const elf=!!($('#elf')&&$('#elf').checked),name=elf?(pre&&pre.elf&&pre.base===base&&pre.name?pre.name:elfUp(base)):base;if(me&&me.pid&&CLOUDM&&me.pid!==AUTH.uid)withAuth(fbu('in/players/'+me.pid)).then(u=>fetch(u,{method:'DELETE'})).catch(()=>{});me=null;
+    $('#go').disabled=true;try{me=await doJoin(name,team);me.base=base;me.elf=elf;me.fresh=elf;saveMe();connect()}catch(e){$('#go').disabled=false;$('#err').textContent='Could not join: '+(e.message||'check your connection')}};
+  $('#go').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()};wireTeams()}
 
 function connect(){show.last='';if(es)es.close();$('#myname').textContent=me.name;
-  tree={};es=new EventSource(fbu('state'));es.onopen=()=>$('#dot').classList.remove('off');es.onerror=()=>$('#dot').classList.add('off');
-    const h=patch=>e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(!m||typeof m.path!=='string')return;tree=applyFb(tree,m.path,m.data,patch);onCloudState()};
-    es.addEventListener('put',h(false));es.addEventListener('patch',h(true))}
+  tree={};es=liveStream(fbu('state'),(e,patch)=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(!m||typeof m.path!=='string')return;tree=applyFb(tree,m.path,m.data,patch);onCloudState()},st=>$('#dot').classList.toggle('off',st!=='open'))}
 
 function points(){const p=st&&st.me;const el=$('#pts');if(p&&p.score!=null){el.hidden=false;el.textContent=p.score.toLocaleString()+' pts'}else el.hidden=true}
 function show(){/* only redraw when something this phone shows has changed: other players' answers must not repaint the screen */
   if(st&&(st.th||st.tt))setInfo({theme:st.th,title:st.tt,fun:st.fun});const sig=JSON.stringify(st,(k,v)=>k==='nav'||k==='per'||k==='left'?undefined:v);if(sig===show.last)return;show.last=sig;cancelAnimationFrame(timerRaf);points();const s=st,m=$('#main'),mine=s.me||{};
   if(mine.name)$('#myname').textContent=mine.name;
   switch(s.view){
-  case 'lobby':m.innerHTML=`<div class="center"><h2>You’re in!</h2>${me.elf?`<p class="soft">${esc(FN().intro)}</p><div class="elfname">${FN().emoji} ${esc(me.name)}</div><p class="soft">Look for it on the big screen.</p>`:`<p class="soft">Look for <b>${esc(me.name)}</b> on the big screen.</p>`}<div class="spin"></div><p class="soft">Waiting for the host to start…</p>${roundsHtml()}${CLOUDM?'<button class="btn ghost" id="chg">Change name</button>':''}</div>`;if(CLOUDM)$('#chg').onclick=()=>{es.close();joinView('',me)};break;
+  case 'lobby':m.innerHTML=`<div class="center"><h2>You’re in!</h2>${me.elf?`<p class="soft">${esc(FN().intro)}</p><div class="elfname">${FN().emoji} ${esc(me.name)}</div><p class="soft">Look for it on the big screen.</p>`:`<p class="soft">Look for <b>${esc(me.name)}</b> on the big screen.</p>`}${INFO.teams?teamPick(me.team,'Your team'):''}<div class="spin"></div><p class="soft">Waiting for the host to start…</p>${roundsHtml()}${CLOUDM?'<button class="btn ghost" id="chg">Change name</button>':''}</div>`;if(CLOUDM)$('#chg').onclick=()=>{es.close();joinView('',me)};wireTeams(async i=>{me.team=i;saveMe();try{await put('in/players/'+me.pid,{name:me.name,team:i,t:{'.sv':'timestamp'}})}catch(e){}});break;
   case 'intro':m.innerHTML=`<div class="center"><p class="soft">Round ${s.round}</p><h2>${esc(s.title)}</h2><p class="soft">Get ready!</p></div>`;buzz(40);break;
   case 'read':m.innerHTML=`<div class="center"><p class="soft">Question ${s.qnum}</p><div class="q">${esc(s.q)}</div><p class="soft">Answers coming up…</p></div>`;break;
-  case 'answer':{const mineP=picked[s.qid]??(mine.answered!=null?mine.answered:null);
-    if(mineP!=null){m.innerHTML=`<div class="center"><div class="big c${mineP}">${shape(mineP)}</div><h2>Locked in!</h2><p class="soft">Fingers crossed…</p></div>`;break}
-    const opts=Array.isArray(s.options)?s.options:Object.keys(s.options||{}).sort((x,y)=>x-y).map(k=>s.options[k]);
-    m.innerHTML=`<div class="q">${esc(s.q)}</div><div class="timebar"><i id="tb"></i></div><div class="grid">${opts.map((o,i)=>`<button class="t c${i}" data-o="${i}" style="animation-delay:${i*.06}s">${shape(i)}<span>${esc(o)}</span></button>`).join('')}</div>`;
-    m.querySelectorAll('.t').forEach(b=>b.onclick=()=>answer(s.qid,+b.dataset.o));
+  case 'answer':{const mineP=picked[s.qid]??(mine.answered!=null?mine.answered:null),T=s.type||'mc';
+    if(mineP!=null){m.innerHTML=T==='mc'&&typeof mineP==='number'?`<div class="center"><div class="big c${mineP}">${shape(mineP)}</div><h2>Locked in!</h2><p class="soft">Fingers crossed…</p></div>`:`<div class="center"><div class="lockt">${esc(String(mineP))}</div><h2>Locked in!</h2><p class="soft">Fingers crossed…</p></div>`;break}
+    if(dblQ!==s.qid){dblQ=s.qid;dblArm=false}
+    m.innerHTML=`<div class="q">${esc(s.q)}</div>${s.pic?'<p class="pic">🖼 Look at the picture on the big screen</p>':''}<div class="timebar"><i id="tb"></i></div>${mine.dbl?`<button class="dblb${dblArm?' on':''}" id="dbl">2× Double points${dblArm?' · on':''}</button>`:''}<div class="ansbox" id="ab"></div>`;
+    ansUI($('#ab'),s,(o,label)=>answer(s.qid,o,label));
+    if($('#dbl'))$('#dbl').onclick=()=>{dblArm=!dblArm;$('#dbl').classList.toggle('on',dblArm);$('#dbl').textContent='2× Double points'+(dblArm?' · on':'');buzz(20)};
     if(s.limit){const end=performance.now()+s.left*1000,tb=$('#tb');const f=()=>{const r=Math.max(0,(end-performance.now())/(s.limit*1000));if(tb)tb.style.transform=`scaleX(${r})`;if(r>0)timerRaf=requestAnimationFrame(f)};f()}else $('.timebar').style.visibility='hidden';
     buzz(60);break}
   case 'wait':m.innerHTML=`<div class="center"><div class="spin"></div><h2>Time’s up!</h2><p class="soft">Here comes the answer…</p></div>`;break;
-  case 'reveal':{const ok=mine.ok;
-    m.innerHTML=`<div class="res ${ok?'ok':'no'}"><div class="mark">${ok?OK:NO}</div><h1>${ok?'Correct!':mine.answered==null?'Too slow!':'Not quite'}</h1>${ok?`<div class="pill">+${(mine.p||0).toLocaleString()}</div>`:''}${mine.streak>=2?`<p>${mine.streak} in a row!</p>`:''}<p class="rank">${mine.rank?`You’re in ${ord(mine.rank)} place`:s.hidden?'Scores are secret until the final reveal':''}</p></div>`;buzz(ok?[60,40,60]:200);
+  case 'reveal':{const ok=mine.ok,T=s.type||'mc';
+    m.innerHTML=`<div class="res ${ok?'ok':'no'}"><div class="mark">${ok?OK:NO}</div><h1>${ok?(T==='num'?(mine.p>=1000?'Closest!':'Close!'):'Correct!'):mine.answered==null?'Too slow!':'Not quite'}</h1>${ok?`<div class="pill">+${(mine.p||0).toLocaleString()}</div>`:''}${mine.dbl?'<p class="pu">2× Double points!</p>':''}${mine.bonus?`<p class="pu">🔥 Streak bonus +${mine.bonus}</p>`:''}${!ok||T!=='mc'?`<p class="ansl">${T==='order'?'Right order':'Answer'}: <b>${esc(s.ans||'')}</b></p>`:''}${mine.streak>=2?`<p>${mine.streak} in a row!</p>`:''}<p class="rank">${mine.rank?`You’re in ${ord(mine.rank)} place`:s.hidden?'Scores are secret until the final reveal':''}</p>${tline(mine)}</div>`;buzz(ok?[60,40,60]:200);
     break}
-  case 'board':if(s.hidden){m.innerHTML=`<div class="center"><p class="soft">Leaderboard locked</p><div class="place">🤫</div><p>Scores are secret until the final reveal.</p><p class="soft">Who’s winning? Keep going!</p></div>`;break}m.innerHTML=`<div class="center"><p class="soft">${esc(s.title||'Scoreboard')}</p>${mine.rank?`<div class="place">${ord(mine.rank)}</div><p>${(mine.score||0).toLocaleString()} points</p>`:''}<p class="soft">${mine.rank===1?'You’re top of the leaderboard!':'Keep going!'}</p></div>`;break;
+  case 'board':if(s.hidden){m.innerHTML=`<div class="center"><p class="soft">Leaderboard locked</p><div class="place">🤫</div><p>Scores are secret until the final reveal.</p><p class="soft">Who’s winning? Keep going!</p></div>`;break}m.innerHTML=`<div class="center"><p class="soft">${esc(s.title||'Scoreboard')}</p>${mine.rank?`<div class="place">${ord(mine.rank)}</div><p>${(mine.score||0).toLocaleString()} points</p>`:''}<p class="soft">${mine.rank===1?'You’re top of the leaderboard!':'Keep going!'}</p>${tline(mine)}</div>`;break;
   case 'tie':{if(mine.guess!=null){m.innerHTML=`<div class="center"><h2>Tie-breaker guess sent</h2><div class="place">${esc(mine.guess)}</div><p class="soft">${esc(s.unit||'')}</p></div>`;break}
     m.innerHTML=`<div class="center"><p class="soft">Tie-breaker</p><div class="q">${esc(s.q)}</div><input id="g" type="number" inputmode="decimal" step="any" placeholder="Your guess${s.unit?' in '+esc(s.unit):''}"><button class="btn" id="gs">Send guess</button></div>`;
     $('#gs').onclick=async()=>{const v=$('#g').value.trim();if(v===''||!isFinite(+v))return;$('#gs').disabled=true;try{await sendTie(+v);if(CLOUDM){myGuess=+v;onCloudState()}}catch(e){$('#gs').disabled=false}};break}
   case 'tiedone':m.innerHTML=`<div class="center"><p class="soft">The answer is</p><div class="place">${esc(s.answer)}</div><p>${esc(s.unit||'')}</p>${mine.guess!=null?`<p class="soft">You guessed ${esc(mine.guess)}</p>`:''}</div>`;break;
   case 'podium':m.innerHTML=`<div class="center"><h2>And the winners are…</h2><p class="soft">Eyes on the big screen!</p><div class="spin"></div></div>`;break;
-  case 'final':m.innerHTML=`<div class="center"><p class="soft">You finished</p><div class="place">${mine.rank?ord(mine.rank):'–'}</div><p>${(mine.score||0).toLocaleString()} points</p><h2>${esc((THEMES[INFO.theme]||THEMES.wbd).cheer)}</h2></div>`;break;
+  case 'final':m.innerHTML=`<div class="center"><p class="soft">You finished</p><div class="place">${mine.rank?ord(mine.rank):'–'}</div><p>${(mine.score||0).toLocaleString()} points</p>${tline(mine)}<h2>${esc((THEMES[INFO.theme]||THEMES.wbd).cheer)}</h2></div>`;break;
   default:m.innerHTML=`<div class="center"><div class="spin"></div><p class="soft">Watch the big screen…</p></div>`}}
-async function answer(qid,o){if(picked[qid]!=null)return;picked[qid]=o;buzz(30);show();
-  try{await sendAnswer(qid,o)}catch(e){}}
+async function answer(qid,o,label){if(picked[qid]!=null)return;picked[qid]=label!=null?label:o;buzz(30);const d=dblArm;dblArm=false;show.last='';show();
+  try{await sendAnswer(qid,o,d)}catch(e){}}
 
+/* ---------- 1.2: teams, answer types, self-paced practice ---------- */
+const TEAMC=['#ff453a','#0a84ff','#30d158','#ffd60a','#bf5af2','#ff9f0a'];
+let teamSel=null;
+function teamPick(cur,label){if(!INFO.teams)return'';teamSel=cur!=null?cur:teamSel;return`<div class="tpick"><p class="soft">${esc(label||'Pick your team')}</p><div class="tps">${INFO.teams.map((n,i)=>`<button class="tp${teamSel===i?' on':''}" data-tp="${i}" style="--tc:${TEAMC[i]}">${esc(n)}</button>`).join('')}</div></div>`}
+const pickedTeam=()=>teamSel;
+function wireTeams(cb){document.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{teamSel=+b.dataset.tp;document.querySelectorAll('[data-tp]').forEach(x=>x.classList.toggle('on',x===b));buzz(20);if(cb)cb(teamSel)})}
+const tline=x=>x&&x.tn?`<p class="tline" style="--tc:${x.tc||'#fff'}"><span></span>Team ${esc(x.tn)}: ${ord(x.tr)}</p>`:'';
+/* the answer controls for each question type; send(o,label) is called once */
+function ansUI(box,s,send){const T=s.type||'mc',opts=Array.isArray(s.options)?s.options:Object.keys(s.options||{}).sort((x,y)=>x-y).map(k=>s.options[k]);
+  if(T==='mc'){box.innerHTML=`<div class="grid">${opts.map((o,i)=>`<button class="t c${i}" data-o="${i}" style="animation-delay:${i*.06}s">${shape(i)}<span>${esc(o)}</span></button>`).join('')}</div>`;box.querySelectorAll('.t').forEach(b=>b.onclick=()=>send(+b.dataset.o));return}
+  if(T==='type'||T==='num'){box.innerHTML=`<div class="center tin"><input id="ta" ${T==='num'?'type="number" step="any" inputmode="decimal"':'maxlength="60" autocapitalize="off" autocorrect="off" spellcheck="false"'} placeholder="${T==='num'?'Your guess':'Type your answer'}" autocomplete="off" enterkeyhint="send">${T==='num'&&s.unit?`<p class="soft">${esc(s.unit)}</p>`:''}<button class="btn" id="tgo">Send</button></div>`;
+    const go=()=>{const v=$('#ta').value.trim();if(!v||(T==='num'&&!isFinite(+v)))return $('#ta').focus();send(T==='num'?+v:v,v)};$('#tgo').onclick=go;$('#ta').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>$('#ta')?.focus(),50);return}
+  let seq=[];const draw=()=>{box.innerHTML=`<p class="soft ordh">Tap them in the right order</p><div class="ord">${opts.map((o,i)=>{const k=seq.indexOf(i);return`<button class="ot c${i}${k>=0?' done':''}" data-i="${i}">${shape(i)}<span>${esc(o)}</span>${k>=0?`<b>${k+1}</b>`:''}</button>`}).join('')}</div><div class="orow"><button class="btn ghost" id="oclr"${seq.length?'':' disabled'}>Start again</button><button class="btn" id="ogo"${seq.length===opts.length?'':' disabled'}>Send</button></div>`;
+    box.querySelectorAll('.ot').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(seq.includes(i))return;seq.push(i);buzz(15);draw()});
+    $('#oclr').onclick=()=>{seq=[];draw()};$('#ogo').onclick=()=>{if(seq.length===opts.length)send(seq.join(''),seq.map(i=>opts[i]).join(' → '))}};draw()}
+/* checking answers on the phone (self-paced practice only) */
+const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/^(the|a|an) /,'');
+function lev(a,b){if(a===b)return 0;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+const typeOk=(list,txt)=>{const t=norm(txt);return!!t&&list.some(x=>{const n=norm(x);if(!n)return false;if(n===t||n.replace(/ /g,'')===t.replace(/ /g,''))return true;if(/^\d+$/.test(n))return false;const d=lev(n,t);return n.length>=5&&d<=1||n.length>=9&&d<=2})};
+const unkey=(k,code)=>{try{const b=atob(k),c=code+'wbdquiz';let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^c.charCodeAt(i%c.length));return JSON.parse(decodeURIComponent(escape(o)))}catch(e){return null}};
+async function selfStart(){const m=$('#main');m.innerHTML='<div class="center"><div class="spin"></div></div>';let Q=null;
+  try{Q=await (await fetch(fbu('self'))).json()}catch(e){}
+  if(!Q||!Q.open||!Array.isArray(Q.qs)){m.innerHTML=`<div class="center"><h2>${Q?'This practice quiz is closed':'Practice quiz not found'}</h2><p class="soft">Ask the person who shared it for a new link.</p></div>`;return}
+  setInfo({title:Q.title,theme:Q.theme});$('#myname').textContent=Q.title;const K=unkey(Q.k,GAME)||[];const LSS='qs.self.'+GAME;let prev=null;try{prev=JSON.parse(localStorage.getItem(LSS))}catch(e){}
+  const start=()=>{m.innerHTML=`<div class="center"><h1>${esc(Q.title)}</h1><p class="soft">Practice quiz · ${Q.qs.length} questions · go at your own pace</p>${prev?`<p class="soft">Your last score: <b>${prev.score.toLocaleString()}</b> (${prev.right} of ${prev.total})</p>`:''}<input id="nm" maxlength="24" placeholder="Your name" autocomplete="off" enterkeyhint="go" value="${esc(prev?prev.name:'')}"><button class="btn" id="go">Start</button><p class="soft" id="err"></p></div>`;
+    const go=()=>{const n=$('#nm').value.trim();if(!n){$('#err').textContent='Please type your name.';return}run(n)};$('#go').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()}};
+  const run=(name)=>{let i=0,score=0,right=0;const ans=[];
+    const ask=()=>{if(i>=Q.qs.length)return done();const q=Q.qs[i];$('#pts').hidden=false;$('#pts').textContent=score.toLocaleString()+' pts';
+      m.innerHTML=`<p class="soft sp">Question ${i+1} of ${Q.qs.length}</p><div class="q">${esc(q.q)}</div>${q.img?`<img class="spic" src="${esc(q.img)}" alt="">`:''}<div class="ansbox" id="ab"></div>`;
+      const t0=performance.now();ansUI($('#ab'),q,(o,label)=>{const k=K[i],T=q.type||'mc';let ok=false;
+        if(T==='mc')ok=o===k;else if(T==='type')ok=typeOk(k,o);else if(T==='num')ok=Math.abs(o-k[0])<=Math.abs(k[0])*(k[1]/100)+1e-9;else ok=String(o).split('').map(Number).every((v,j)=>k[v]===j);
+        const pts=ok?Math.max(500,Math.round(1000-(performance.now()-t0)/60)):0;score+=pts;if(ok)right++;ans.push(ok?1:0);
+        const sol=T==='mc'?q.options[k]:T==='type'?k[0]:T==='num'?(+k[0]).toLocaleString()+(q.unit?' '+q.unit:''):q.options.map((_,j)=>q.options[k.indexOf(j)]).join(' → ');
+        m.innerHTML=`<div class="res ${ok?'ok':'no'}"><div class="mark">${ok?OK:NO}</div><h1>${ok?'Correct!':'Not quite'}</h1>${ok?`<div class="pill">+${pts.toLocaleString()}</div>`:''}${ok&&T==='mc'?'':`<p class="ansl">Answer: <b>${esc(sol)}</b></p>`}<button class="btn" id="nx">${i+1<Q.qs.length?'Next question':'See my score'}</button></div>`;buzz(ok?[60,40,60]:200);
+        $('#nx').onclick=()=>{i++;ask()}})};
+    const done=async()=>{const r={name,score,right,total:Q.qs.length,ans:ans.join(''),t:{'.sv':'timestamp'}};try{localStorage.setItem(LSS,JSON.stringify({name,score,right,total:Q.qs.length}))}catch(e){}prev=r;
+      m.innerHTML=`<div class="center"><p class="soft">You scored</p><div class="place">${score.toLocaleString()}</div><p>${right} of ${Q.qs.length} right</p><h2>${right===Q.qs.length?'Perfect!':right>=Q.qs.length*.7?'Great work!':'Keep practising!'}</h2><p class="soft" id="sv">Saving your score…</p><button class="btn ghost" id="again">Try again</button></div>`;
+      $('#again').onclick=()=>start();
+      try{if(AUTH.key&&!(await authTok()))throw 0;const pid=AUTH.uid||(()=>{let x=localStorage.getItem('qs.selfId');if(!x){x=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('qs.selfId',x)}return x})();
+        const res=await put('selfres/'+pid,r);$('#sv').textContent=res.ok?'Your score was sent to the quiz host.':'Your score could not be sent.'}catch(e){$('#sv').textContent='Your score could not be sent.'}};
+    ask()};
+  start()}
 function welcomeView(){show.last="";$('#main').innerHTML=`<div class="center"><h1>Welcome back!</h1><p class="soft">Last time you played as</p><div class="elfname">${esc(me.name)}</div><button class="btn" id="cont">Continue as ${esc(me.base||me.name)}</button><button class="btn ghost" id="chg">Change name</button><p class="soft" id="err"></p></div>`;
-  $('#cont').onclick=async()=>{$('#cont').disabled=true;try{const keep=me;me=await doJoin(keep.name);me.base=keep.base;me.elf=keep.elf;saveMe();connect()}catch(e){$('#cont').disabled=false;$('#err').textContent='Could not join: '+(e.message||'check your connection')}};
+  $('#cont').onclick=async()=>{$('#cont').disabled=true;try{const keep=me;me=await doJoin(keep.name,keep.team);me.base=keep.base;me.elf=keep.elf;saveMe();connect()}catch(e){$('#cont').disabled=false;$('#err').textContent='Could not join: '+(e.message||'check your connection')}};
   $('#chg').onclick=()=>joinView('',me)}
 function remoteView(){let pin='';try{pin=localStorage.getItem('qsRemotePin.'+GAME)||''}catch(e){}
   const m=$('#main');$('#myname').textContent='Host remote';let nav={},pending=0,tm=0;
@@ -243,12 +328,10 @@ function remoteView(){let pin='';try{pin=localStorage.getItem('qsRemotePin.'+GAM
   const send=async(a,first)=>{const n=Date.now();pending=n;draw();buzz(30);
     try{await put('in/remote',{a,n,pin})}catch(e){}
     clearTimeout(tm);tm=setTimeout(()=>{if(pending!==n)return;pending=0;if(first){pin='';draw();$('#err').textContent='Wrong PIN, or the laptop isn’t connected.'}else{draw();$('#err').textContent='The laptop didn’t respond. Check its connection.'}},3500)};
-  const es2=new EventSource(fbu('state/nav'));let t={};
-  const h=patch=>e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}if(!d||typeof d.path!=='string')return;t=applyFb(t,d.path,d.data,patch);nav=t||{};
-    if(pending&&nav.ack>=pending){pending=0;clearTimeout(tm);try{localStorage.setItem('qsRemotePin.'+GAME,pin)}catch(e){}}draw()};
-  es2.addEventListener('put',h(false));es2.addEventListener('patch',h(true));es2.onopen=()=>$('#dot').classList.remove('off');es2.onerror=()=>$('#dot').classList.add('off');
+  let t={};liveStream(fbu('state/nav'),(e,patch)=>{let d;try{d=JSON.parse(e.data)}catch(x){return}if(!d||typeof d.path!=='string')return;t=applyFb(t,d.path,d.data,patch);nav=t||{};
+    if(pending&&nav.ack>=pending){pending=0;clearTimeout(tm);try{localStorage.setItem('qsRemotePin.'+GAME,pin)}catch(e){}}draw()},st=>$('#dot').classList.toggle('off',st!=='open'));
   draw()}
-(async()=>{if(!CLOUDM){$('#main').innerHTML='<div class="center"><h2>This join page is not set up yet</h2></div>';return}{try{const c=new AbortController();setTimeout(()=>c.abort(),3000);setInfo(await (await fetch(fbu('info'),{signal:c.signal})).json())}catch(e){}}
+(async()=>{if(!CLOUDM){$('#main').innerHTML='<div class="center"><h2>This join page is not set up yet</h2></div>';return}if(SELF)return selfStart();{try{const c=new AbortController();setTimeout(()=>c.abort(),3000);setInfo(await (await fetch(fbu('info'),{signal:c.signal})).json())}catch(e){}}
   if(CLOUDM&&!H.get('g')&&!REMOTE)return codeView();
   if(REMOTE)return remoteView();if(!(me&&me.pid))return joinView();
   let s=null;try{s=await (await fetch(fbu('state'))).json()}catch(e){}

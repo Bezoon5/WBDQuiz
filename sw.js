@@ -2,7 +2,7 @@
    Pages are fetched fresh whenever there's a connection (so updates arrive straight away),
    and the last copy is used when there isn't. Icons and fonts are kept once seen.
    Live game traffic (Firebase) is never cached. */
-const CACHE='wbdquiz-v2';
+const CACHE='wbdquiz-v3';
 const CORE=['./','./index.html','./host.html','./play/','./play/index.html','./icon-180.png','./icon-192.png','./icon-512.png','./manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE).catch(()=>{})).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

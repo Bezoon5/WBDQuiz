@@ -8,7 +8,7 @@ it can be added to the Home Screen (Safari, Share, Add to Home Screen) to run li
 | Page | What it is |
 | --- | --- |
 | `index.html` | Home Screen: **Create or edit a quiz**, **Join a game**, and Settings (version, Check for update) |
-| `host.html` | The quiz maker and big-screen show (upload questions, make them from a document, themes, music) |
+| `host.html` | The quiz maker and big-screen show: a library of quizzes, four question types, teams, power-ups, results report, self-paced practice |
 | `play/` | The join page players open on their phones |
 | `xmas/` | The 2026 Christmas quiz join page (old links to the site root are sent here) |
 
@@ -23,3 +23,12 @@ running copy a banner offers the update (on the host, only in the lobby or setup
 together, and bump `CACHE` in `sw.js`. `node scripts/check-version.js` checks they match.
 
 Live answers go through Firebase Realtime Database (`games/{CODE}/…`).
+
+**Version 1.2**
+- **My quizzes:** keep several quizzes in the browser, duplicate them, and export or import them as `.wbdquiz` files.
+- **Question types:** multiple choice, type the answer (small typos are accepted), put in order, and closest number. Any question can show a picture on the big screen.
+- **Teams mode:** players pick a team when they join; a team's score is the average of its players.
+- **Power-ups:** double points once per game, and a streak bonus from 3 right answers in a row.
+- **Results report** after a game, to save as PDF or CSV.
+- **Self-paced practice:** publish a quiz so people can play it on their own phones at any time (`play/#s=CODE`). Answers are checked on the phone, so it suits practice, not exams.
+- **Locked-down database (optional):** with a Firebase Web API key built in, every device signs in anonymously and `firebase-rules.json` limits each game to its host. Publish those rules only after a build with the key is live.

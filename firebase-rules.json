@@ -1,0 +1,43 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "games": {
+      "$code": {
+        "owner": {
+          ".read": true,
+          ".write": "auth != null && (!data.exists() || data.val() === auth.uid)",
+          ".validate": "newData.val() === auth.uid"
+        },
+        "info": {
+          ".read": true,
+          ".write": "auth != null && root.child('games/' + $code + '/owner').val() === auth.uid"
+        },
+        "state": {
+          ".read": true,
+          ".write": "auth != null && root.child('games/' + $code + '/owner').val() === auth.uid"
+        },
+        "self": {
+          ".read": true,
+          ".write": "auth != null && root.child('games/' + $code + '/owner').val() === auth.uid"
+        },
+        "selfres": {
+          ".read": "auth != null && root.child('games/' + $code + '/owner').val() === auth.uid",
+          ".write": "auth != null && root.child('games/' + $code + '/owner').val() === auth.uid",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('games/' + $code + '/self/open').val() === true",
+            ".validate": "newData.hasChildren(['name', 'score'])"
+          }
+        },
+        "in": {
+          ".read": "auth != null && root.child('games/' + $code + '/owner').val() === auth.uid",
+          ".write": "auth != null && root.child('games/' + $code + '/owner').val() === auth.uid",
+          "players": { "$uid": { ".write": "auth != null && auth.uid === $uid" } },
+          "answers": { "$q": { "$uid": { ".write": "auth != null && auth.uid === $uid" } } },
+          "tie": { "$uid": { ".write": "auth != null && auth.uid === $uid" } },
+          "remote": { ".write": "auth != null" }
+        }
+      }
+    }
+  }
+}

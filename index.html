@@ -59,7 +59,7 @@ main>.mine{margin-top:auto}main>.mine[hidden]+.foot{margin-top:auto}
 .row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
 .row small{display:block;color:var(--mute);font-size:13px}
-.sbtn{margin-left:auto;flex:none;border:0;background:linear-gradient(160deg,#5a92f6,#2f6df0);color:#fff;font-weight:600;padding:9px 14px;border-radius:12px;cursor:pointer}
+.sbtn{text-decoration:none;margin-left:auto;flex:none;border:0;background:linear-gradient(160deg,#5a92f6,#2f6df0);color:#fff;font-weight:600;padding:9px 14px;border-radius:12px;cursor:pointer}
 .sbtn.red{background:rgba(255,90,90,.16);color:#ffb4ab}
 .note{color:var(--mute);font-size:14px;margin:0 4px 14px}
 /* new version banner */
@@ -104,9 +104,9 @@ main>.mine{margin-top:auto}main>.mine[hidden]+.foot{margin-top:auto}
       <div class="row"><span>Add to Home Screen<small id="instHow">On iPhone or iPad: open this page in Safari, tap Share, then Add to Home Screen.</small></span></div>
     </div>
     <div class="grp">
-      <div class="row"><span>Saved quiz on this device<small id="savedS">None yet</small></span><button class="sbtn red" type="button" id="setClr">Remove</button></div>
+      <div class="row"><span>Saved quizzes on this device<small id="savedS">None yet</small></span><a class="sbtn" id="setClr" href="host.html#lib">Manage</a></div>
     </div>
-    <p class="note">Your questions are kept only on this device. Nothing is uploaded until you start a show, and then only the question on screen goes to players' phones.</p>
+    <p class="note">Your questions are kept only on this device. Nothing is uploaded until you start a show, and then only the question on screen goes to players' phones. Self-paced practice uploads the whole quiz while it is open.</p>
   </div>
 </div>
 <button class="updbar" id="updbar" type="button" hidden></button>
@@ -119,11 +119,13 @@ let tT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clea
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 
 /* the quiz saved by Create or edit (same storage the quiz maker uses) */
-function savedQuiz(){try{const q=JSON.parse(localStorage.getItem('quizShow.quiz.v1')||'null');if(!q||!Array.isArray(q.rounds))return null;
+function savedQuiz(){try{const L=JSON.parse(localStorage.getItem('quizShow.lib.v1')||'null');const id=L&&L.active;
+  const q=JSON.parse((id&&localStorage.getItem('quizShow.q.'+id))||localStorage.getItem('quizShow.quiz.v1')||'null');if(!q||!Array.isArray(q.rounds))return null;
   const n=q.rounds.reduce((a,r)=>a+((r.questions||[]).length),0);return n?{title:q.title||'My quiz',rounds:q.rounds.length,n,tie:!!q.tiebreak}:null}catch(e){return null}}
 function drawMine(){const q=savedQuiz();$('#mine').hidden=!q;
   if(q){$('#mineT').textContent=q.title;$('#mine').title=`${q.rounds} round${q.rounds===1?'':'s'} · ${q.n} question${q.n===1?'':'s'}`}
-  $('#savedS').textContent=q?`${q.title} (${q.n} questions)`:'None yet';$('#setClr').hidden=!q}
+  let n=0;try{n=(JSON.parse(localStorage.getItem('quizShow.lib.v1')||'null')||{list:[]}).list.length}catch(e){}
+  $('#savedS').textContent=n?`${n} quiz${n===1?'':'zes'}${q?' · playing '+q.title:''}`:'None yet'}
 drawMine();addEventListener('pageshow',drawMine);
 
 /* settings */
@@ -132,14 +134,13 @@ $('#gear').onclick=openSet;$('#setX').onclick=()=>$('#dim').hidden=true;
 $('#dim').onclick=e=>{if(e.target.id==='dim')$('#dim').hidden=true};
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#dim').hidden=true});
 if(!/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent))$('#instHow').textContent='In Chrome: open the menu (⋮), then Add to Home screen or Install app.';
-$('#setClr').onclick=()=>{if(!confirm('Remove the saved quiz from this device? This cannot be undone.'))return;
-  try{localStorage.removeItem('quizShow.quiz.v1')}catch(e){}drawMine();toast('Saved quiz removed')};
+
 
 /* ================= NEW VERSION BANNER =================
    Every few minutes (and when the app comes back to the front) it reads the small version.json published next to
    the app. If a newer version is live it shows a banner that reloads into it. Release: raise APP_VERSION here,
    in host.html and in version.json together, and bump CACHE in sw.js. */
-const APP_VERSION='1.1',APP_DATE='17 Dec 2026';
+const APP_VERSION='1.2',APP_DATE='17 Dec 2026';
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
