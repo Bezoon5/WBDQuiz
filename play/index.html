@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="wbd">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -77,6 +77,23 @@ button{font:inherit;cursor:pointer}
 @keyframes hWob{50%{transform:rotate(-4deg) scale(1.04)}}
 .grid .t:nth-child(3):last-child{grid-column:1/-1}
 .homeL{display:inline-block;margin-top:18px;color:inherit;opacity:.8;text-decoration:none;font-weight:600;font-size:17px;padding:10px}
+/* WBD Blue theme: clean, bold, symmetric, in the style of a built-in iPhone app */
+html[data-theme=wbd]{--red:#ff453a;--blue:#0a84ff;--yellow:#ff9f0a;--green:#30d158;background:#040d26}
+html[data-theme=wbd] body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Inter,"Segoe UI",Roboto,system-ui,sans-serif;letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
+html[data-theme=wbd] h1,html[data-theme=wbd] h2{font-weight:800;letter-spacing:-.02em}
+html[data-theme=wbd] h3{font-weight:700;letter-spacing:-.01em}
+html[data-theme=wbd] .btn{background:linear-gradient(160deg,#5a92f6,#2f6df0);color:#fff;box-shadow:0 6px 18px rgba(47,109,240,.38);border-radius:14px;font-weight:600;border:0}
+html[data-theme=wbd] .btn:active{transform:scale(.98);box-shadow:0 3px 10px rgba(47,109,240,.35)}
+html[data-theme=wbd] .btn.ghost{background:rgba(255,255,255,.1);border:1px solid rgba(160,190,255,.25);box-shadow:none;color:#fff}
+html[data-theme=wbd] .setup{background:rgba(2,8,26,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html[data-theme=wbd] .su-in{background:linear-gradient(180deg,rgba(14,38,100,.94),rgba(7,26,72,.96));border-color:rgba(140,170,255,.2);border-radius:24px}
+html[data-theme=wbd] .su-in h3{color:#8fb3ff}
+html[data-theme=wbd] .su-in section{border-top-color:rgba(140,170,255,.16)}
+html[data-theme=wbd] input:not([type]),html[data-theme=wbd] input[type=text],html[data-theme=wbd] select{border-radius:12px}
+html[data-theme=wbd] .rnd small{color:#8fb3ff}
+html[data-theme=wbd] input[type=checkbox],html[data-theme=wbd] input[type=radio]{accent-color:#2f6df0}
+html[data-theme=wbd] select{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(160,190,255,.25)}
+html[data-theme=wbd] select option{color:#000}
 </style>
 </head>
 <body>
@@ -107,6 +124,9 @@ const put=(p,b)=>fetch(fbu(p),{method:'PUT',headers:{'Content-Type':'application
 const saveMe=()=>{try{localStorage.setItem(LS,JSON.stringify(me))}catch(e){}};
 const forget=()=>{me=null;try{localStorage.removeItem(LS)}catch(e){}};
 const THEMES={
+wbd:{name:'WBD Blue',emoji:'🔷',title:'WBD Quiz',night:'#071a4a',panel:'#0c2460e6',gold:'#5b8ef8',goldInk:'#ffffff',goldSh:'#1f4fc8',text:'#ffffff',
+  bg:'radial-gradient(120% 70% at 50% 45%,#1a46b8 0,rgba(26,70,184,.35) 40%,transparent 72%),linear-gradient(180deg,#071a4a 0,#0a2a78 48%,#061744 82%,#040d26 100%)',
+  fx:'none',cheer:'Brilliant!',jokes:'general',jokeTag:'Joke break',fun:'general',icons:['🧠','🌍','💡','🔬','🎵','⚽','📚','🎯'],cert:['🏆','⭐'],songs:{lobby:'groove',podium:'victory'}},
 christmas:{name:'Christmas',emoji:'🎄',title:'Christmas Quiz',night:'#06211a',panel:'#082a20f5',gold:'#f6c344',goldInk:'#2b1d00',goldSh:'#a07a14',text:'#fffdf7',
   bg:'radial-gradient(110% 70% at 50% 125%,#8a1226 0,transparent 60%),radial-gradient(90% 70% at 50% -15%,#1f7556 0,transparent 62%),#06211a',
   fx:'snow',cheer:'Merry Christmas!',jokes:'christmas',jokeTag:'Cracker joke',fun:'elf',icons:['🎅','🎁','⛄','🦌','🔔','🌟','🍪','🧦'],cert:['🎄','🎁'],songs:{lobby:'jingle',podium:'wish'}},
@@ -132,9 +152,10 @@ general:{label:'Give me a quiz nickname',emoji:'🧠',intro:'Your quiz nickname 
 ocean:{label:'Give me a sea name',emoji:'🐙',intro:'Your sea name is',list:["the Clever Clam","Captain Barnacle","the Wise Octopus","Sir Swims-a-Lot","the Jolly Jellyfish","the Speedy Seahorse","Admiral Plankton","the Brainy Blowfish","Shelly Smarts","the Quiz Kraken","the Tidal Genius","the Pearl Hunter"]},
 spooky:{label:'Give me a spooky name',emoji:'🧛',intro:'Your spooky name is',list:["the Pumpkin Brain","Count Quizula","the Ghoul Genius","Boo-Brain","the Witty Witch","the Skeleton Scholar","Spooky Smarts","the Cobweb Cracker","the Midnight Mummy","Frankenfacts","the Haunted Head","the Bat-tastic"]}
 };
-let INFO={title:'Quiz',theme:'gameshow',fun:'',rounds:[]},ROUNDS=[];
-function applyTh(id){const T=THEMES[id]||THEMES.gameshow;INFO.theme=id;const r=document.documentElement.style;r.setProperty('--bgimg',T.bg);r.setProperty('--night',T.night);r.setProperty('--gold',T.gold);document.body.style.color=T.text;document.querySelector('meta[name=theme-color]').content=T.night}
-function setInfo(i){if(!i||typeof i!=='object')return;if(i.title)INFO.title=String(i.title);if('fun' in i)INFO.fun=FUN[i.fun]?i.fun:'';if(Array.isArray(i.rounds))ROUNDS=INFO.rounds=i.rounds;if(i.theme&&i.theme!==INFO.theme)applyTh(i.theme);document.title=INFO.title;if(!me||!me.name)$('#myname').textContent=INFO.title}
+let INFO={title:'Quiz',theme:'wbd',fun:'',rounds:[]},ROUNDS=[];
+function applyTh(id){const T=THEMES[id]||THEMES.wbd;INFO.theme=id;document.documentElement.dataset.theme=THEMES[id]?id:'wbd';const r=document.documentElement.style;r.setProperty('--bgimg',T.bg);r.setProperty('--night',T.night);r.setProperty('--gold',T.gold);document.body.style.color=T.text;document.querySelector('meta[name=theme-color]').content=T.night}
+applyTh('wbd');
+function setInfo(i){if(!i||typeof i!=='object')return;if(i.title)INFO.title=String(i.title);if('fun' in i)INFO.fun=FUN[i.fun]?i.fun:'';if(Array.isArray(i.rounds))ROUNDS=INFO.rounds=i.rounds;if(i.theme)applyTh(i.theme);document.title=INFO.title;if(!me||!me.name)$('#myname').textContent=INFO.title}
 const FN=()=>FUN[INFO.fun]||FUN.general;
 function elfUp(n){const L=FN().list;return n+' '+L[Math.floor(Math.random()*L.length)]}
 function roundsHtml(){return ROUNDS.length?`<div class="rounds">${ROUNDS.map((r,i)=>`<div class="rnd" style="animation-delay:${.1+i*.08}s"><span class="ri">${r.icon||''}</span><span class="rt"><small>Round ${i+1}</small>${esc(r.title)}</span></div>`).join('')}</div>`:''}
@@ -202,7 +223,7 @@ function show(){/* only redraw when something this phone shows has changed: othe
     $('#gs').onclick=async()=>{const v=$('#g').value.trim();if(v===''||!isFinite(+v))return;$('#gs').disabled=true;try{await sendTie(+v);if(CLOUDM){myGuess=+v;onCloudState()}}catch(e){$('#gs').disabled=false}};break}
   case 'tiedone':m.innerHTML=`<div class="center"><p class="soft">The answer is</p><div class="place">${esc(s.answer)}</div><p>${esc(s.unit||'')}</p>${mine.guess!=null?`<p class="soft">You guessed ${esc(mine.guess)}</p>`:''}</div>`;break;
   case 'podium':m.innerHTML=`<div class="center"><h2>And the winners are…</h2><p class="soft">Eyes on the big screen!</p><div class="spin"></div></div>`;break;
-  case 'final':m.innerHTML=`<div class="center"><p class="soft">You finished</p><div class="place">${mine.rank?ord(mine.rank):'–'}</div><p>${(mine.score||0).toLocaleString()} points</p><h2>${esc((THEMES[INFO.theme]||THEMES.gameshow).cheer)}</h2></div>`;break;
+  case 'final':m.innerHTML=`<div class="center"><p class="soft">You finished</p><div class="place">${mine.rank?ord(mine.rank):'–'}</div><p>${(mine.score||0).toLocaleString()} points</p><h2>${esc((THEMES[INFO.theme]||THEMES.wbd).cheer)}</h2></div>`;break;
   default:m.innerHTML=`<div class="center"><div class="spin"></div><p class="soft">Watch the big screen…</p></div>`}}
 async function answer(qid,o){if(picked[qid]!=null)return;picked[qid]=o;buzz(30);show();
   try{await sendAnswer(qid,o)}catch(e){}}

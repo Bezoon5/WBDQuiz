@@ -337,6 +337,23 @@ kbd{background:#ffffff26;border-radius:6px;padding:2px 7px;font:inherit}
 .su-acts{white-space:nowrap;margin-left:6px}.lnk{background:none;border:0;color:var(--gold);font-size:13px;padding:0 4px;text-decoration:underline;opacity:.85}
 .su-ed{background:#0005;border-radius:12px;padding:10px;list-style-position:inside}.su-ed textarea{width:100%;border-radius:8px;border:0;padding:8px;font:inherit;color:#111}
 .edo{display:flex;align-items:center;gap:8px;margin:5px 0}.edo input[type=radio]{width:20px;height:20px}.edt{flex:1;border-radius:8px;border:0;padding:6px 8px;font:inherit;color:#111}
+/* WBD Blue theme: clean, bold, symmetric, in the style of a built-in iPhone app */
+html[data-theme=wbd]{--red:#ff453a;--blue:#0a84ff;--yellow:#ff9f0a;--green:#30d158;background:#040d26}
+html[data-theme=wbd] body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Inter,"Segoe UI",Roboto,system-ui,sans-serif;letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
+html[data-theme=wbd] h1,html[data-theme=wbd] h2{font-weight:800;letter-spacing:-.02em}
+html[data-theme=wbd] h3{font-weight:700;letter-spacing:-.01em}
+html[data-theme=wbd] .btn{background:linear-gradient(160deg,#5a92f6,#2f6df0);color:#fff;box-shadow:0 6px 18px rgba(47,109,240,.38);border-radius:14px;font-weight:600;border:0}
+html[data-theme=wbd] .btn:active{transform:scale(.98);box-shadow:0 3px 10px rgba(47,109,240,.35)}
+html[data-theme=wbd] .btn.ghost{background:rgba(255,255,255,.1);border:1px solid rgba(160,190,255,.25);box-shadow:none;color:#fff}
+html[data-theme=wbd] .setup{background:rgba(2,8,26,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html[data-theme=wbd] .su-in{background:linear-gradient(180deg,rgba(14,38,100,.94),rgba(7,26,72,.96));border-color:rgba(140,170,255,.2);border-radius:24px}
+html[data-theme=wbd] .su-in h3{color:#8fb3ff}
+html[data-theme=wbd] .su-in section{border-top-color:rgba(140,170,255,.16)}
+html[data-theme=wbd] input:not([type]),html[data-theme=wbd] input[type=text],html[data-theme=wbd] select{border-radius:12px}
+html[data-theme=wbd] .rnd small{color:#8fb3ff}
+html[data-theme=wbd] input[type=checkbox],html[data-theme=wbd] input[type=radio]{accent-color:#2f6df0}
+html[data-theme=wbd] select{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(160,190,255,.25)}
+html[data-theme=wbd] select option{color:#000}
 .updbar{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;align-items:center;gap:2px;width:min(92vw,420px);padding:12px 18px;border:2px solid #fff;border-radius:14px;background:#0b3a8c;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer;font:inherit}
 .updbar[hidden]{display:none}.updbar b{font-size:19px}.updbar span{font-size:14px;opacity:.9}
 body:not(.webapp) #homeB{display:none}
@@ -412,6 +429,9 @@ if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(ne
 <script>
 {
 const THEMES={
+wbd:{name:'WBD Blue',emoji:'🔷',title:'WBD Quiz',night:'#071a4a',panel:'#0c2460e6',gold:'#5b8ef8',goldInk:'#ffffff',goldSh:'#1f4fc8',text:'#ffffff',
+  bg:'radial-gradient(120% 70% at 50% 45%,#1a46b8 0,rgba(26,70,184,.35) 40%,transparent 72%),linear-gradient(180deg,#071a4a 0,#0a2a78 48%,#061744 82%,#040d26 100%)',
+  fx:'none',cheer:'Brilliant!',jokes:'general',jokeTag:'Joke break',fun:'general',icons:['🧠','🌍','💡','🔬','🎵','⚽','📚','🎯'],cert:['🏆','⭐'],songs:{lobby:'groove',podium:'victory'}},
 christmas:{name:'Christmas',emoji:'🎄',title:'Christmas Quiz',night:'#06211a',panel:'#082a20f5',gold:'#f6c344',goldInk:'#2b1d00',goldSh:'#a07a14',text:'#fffdf7',
   bg:'radial-gradient(110% 70% at 50% 125%,#8a1226 0,transparent 60%),radial-gradient(90% 70% at 50% -15%,#1f7556 0,transparent 62%),#06211a',
   fx:'snow',cheer:'Merry Christmas!',jokes:'christmas',jokeTag:'Cracker joke',fun:'elf',icons:['🎅','🎁','⛄','🦌','🔔','🌟','🍪','🧦'],cert:['🎄','🎁'],songs:{lobby:'jingle',podium:'wish'}},
@@ -501,15 +521,15 @@ ${[[118,170,0],[150,190,.3],[186,182,.6],[214,166,.9],[96,248,.2],[134,262,.5],[
 
 /* ---------- state ---------- */
 const KEY='quizShow.v1';
-const fresh=()=>({teams:[{id:1,name:'Team 1'},{id:2,name:'Team 2'},{id:3,name:'Team 3'}],nextId:4,records:{},adj:{},tie:{},tieShown:false,pos:{t:'lobby'},settings:{timer:20,speed:true,every:true,music:true,sfx:true,vol:.6,theme:'gameshow',src:'theme',jokes:true,fun:true,hideLast:5,code:Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('')}});
+const fresh=()=>({teams:[{id:1,name:'Team 1'},{id:2,name:'Team 2'},{id:3,name:'Team 3'}],nextId:4,records:{},adj:{},tie:{},tieShown:false,pos:{t:'lobby'},settings:{timer:20,speed:true,every:true,music:true,sfx:true,vol:.6,theme:'wbd',src:'theme',jokes:true,fun:true,hideLast:5,code:Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('')}});
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.teams)||!S.teams.length)S=fresh();
 S.settings=Object.assign(fresh().settings,S.settings||{});
 for(const k of ['records','adj','tie'])if(!S[k]||typeof S[k]!=='object')S[k]={};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let TH=THEMES.gameshow,QTITLE='Quiz';
-function applyTheme(){TH=THEMES[S.settings.theme]||THEMES.gameshow;QTITLE=DATA.title||TH.title;const r=document.documentElement.style;
+let TH=THEMES.wbd,QTITLE='Quiz';
+function applyTheme(){TH=THEMES[S.settings.theme]||THEMES.wbd;document.documentElement.dataset.theme=THEMES[S.settings.theme]?S.settings.theme:'wbd';QTITLE=DATA.title||TH.title;const r=document.documentElement.style;
   r.setProperty('--night',TH.night);r.setProperty('--gold',TH.gold);r.setProperty('--goldInk',TH.goldInk);r.setProperty('--goldSh',TH.goldSh);r.setProperty('--panel',TH.panel);r.setProperty('--snow',TH.text);r.setProperty('--bgimg',TH.bg);
   document.title=QTITLE;if(typeof sizeAll==='function'&&sn.width){sizeAll();if(fxDraw.idle&&TH.fx!=='none'&&!RM)requestAnimationFrame(snow)}}
 let resumePos=S.pos&&S.pos.t&&S.pos.t!=='lobby'?S.pos:null;
@@ -3639,7 +3659,7 @@ if(location.hash==='#setup'){history.replaceState(null,'',location.pathname+loca
 /* ---------- WBD Quiz app (online copy only): Home link, offline support, new version banner ----------
    Every few minutes (and when the app comes back to the front) it reads version.json next to the app.
    If a newer version is live a banner offers it, but only in the lobby or setup, never during the show. */
-const APP_VERSION='1.0',APP_DATE='17 Dec 2026',APP_ON=/^https?:$/.test(location.protocol);
+const APP_VERSION='1.1',APP_DATE='17 Dec 2026',APP_ON=/^https?:$/.test(location.protocol);
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;
