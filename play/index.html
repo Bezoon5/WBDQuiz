@@ -6,10 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#150833">
 <title>Quiz</title>
-<meta name="apple-mobile-web-app-title" content="Quiz">
+<meta name="apple-mobile-web-app-title" content="WBD Quiz">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="../icon-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bgimg:#150833;--night:#150833;--berry:#c8102e;--gold:#f6c344;--ink:#13221c;--red:#e21b3c;--blue:#1368ce;--yellow:#d89e00;--green:#26890c}
@@ -100,7 +101,6 @@ const CLOUDM=!!DB,REMOTE=H.get('remote')==='1'&&CLOUDM;
 const LS=CLOUDM?'qs.cloud.'+GAME:'qs.me';
 let me=null;try{me=JSON.parse(localStorage.getItem(LS))}catch(e){}
 let st=null,picked={},es=null,timerRaf=0,myGuess=null,tree={};
-const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
 const fbu=p=>`${DB}/games/${GAME}/${p}.json`;
 const put=(p,b)=>fetch(fbu(p),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
 const saveMe=()=>{try{localStorage.setItem(LS,JSON.stringify(me))}catch(e){}};
@@ -139,13 +139,12 @@ function elfUp(n){const L=FN().list;return n+' '+L[Math.floor(Math.random()*L.le
 function roundsHtml(){return ROUNDS.length?`<div class="rounds">${ROUNDS.map((r,i)=>`<div class="rnd" style="animation-delay:${.1+i*.08}s"><span class="ri">${r.icon||''}</span><span class="rt"><small>Round ${i+1}</small>${esc(r.title)}</span></div>`).join('')}</div>`:''}
 function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 async function doJoin(name){
-  if(CLOUDM){const pid=(me&&me.pid)||Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,'0')).join('');
+  const pid=(me&&me.pid)||Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,'0')).join('');
     const r=await put('in/players/'+pid,{name:name.slice(0,44),t:{'.sv':'timestamp'}});if(!r.ok)throw new Error('the quiz is not open yet');
     let ep=null;try{const s=await (await fetch(fbu('state/epoch'))).json();ep=s}catch(e){}
     return{pid,name:name.slice(0,44),epoch:ep}}
-  const r=await post('/api/join',{name,pid:me&&me.pid,tok:me&&me.tok});if(r.error)throw new Error(r.error);return r}
-function sendAnswer(qid,o){if(CLOUDM)return put(`in/answers/${qid}/${me.pid}`,{o,t:{'.sv':'timestamp'}});return post('/api/answer',{pid:me.pid,tok:me.tok,qid,o})}
-function sendTie(g){if(CLOUDM)return put('in/tie/'+me.pid,{g});return post('/api/tie',{pid:me.pid,tok:me.tok,g})}
+function sendAnswer(qid,o){return put(`in/answers/${qid}/${me.pid}`,{o,t:{'.sv':'timestamp'}})}
+function sendTie(g){return put('in/tie/'+me.pid,{g})}
 function applyFb(t,path,data,patch){const ks=path.split('/').filter(Boolean);if(!ks.length)return patch?Object.assign(t&&typeof t==='object'?t:{},data):(data&&typeof data==='object'?data:{});
   let n=t;for(let i=0;i<ks.length-1;i++){if(!n[ks[i]]||typeof n[ks[i]]!=='object')n[ks[i]]={};n=n[ks[i]]}const k=ks[ks.length-1];
   if(patch)n[k]=Object.assign(n[k]&&typeof n[k]==='object'?n[k]:{},data);else if(data==null)delete n[k];else n[k]=data;return t}
@@ -171,16 +170,9 @@ function joinView(msg,pre){show.last='';pre=pre||me;
   $('#go').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()}}
 
 function connect(){show.last='';if(es)es.close();$('#myname').textContent=me.name;
-  if(CLOUDM){tree={};es=new EventSource(fbu('state'));es.onopen=()=>$('#dot').classList.remove('off');es.onerror=()=>$('#dot').classList.add('off');
+  tree={};es=new EventSource(fbu('state'));es.onopen=()=>$('#dot').classList.remove('off');es.onerror=()=>$('#dot').classList.add('off');
     const h=patch=>e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(!m||typeof m.path!=='string')return;tree=applyFb(tree,m.path,m.data,patch);onCloudState()};
-    es.addEventListener('put',h(false));es.addEventListener('patch',h(true));return}
-  es=new EventSource(`/api/events?pid=${encodeURIComponent(me.pid)}&tok=${encodeURIComponent(me.tok)}`);
-  es.onopen=()=>$('#dot').classList.remove('off');
-  es.onerror=()=>$('#dot').classList.add('off');
-  es.onmessage=e=>{let s;try{s=JSON.parse(e.data)}catch(x){return}
-    if(s.view==='unknown'){es.close();forget();return joinView('The quiz was restarted. Please join again.')}
-    if(s.view==='kicked'){es.close();forget();return joinView('You were removed by the host.')}
-    st=s;show()}}
+    es.addEventListener('put',h(false));es.addEventListener('patch',h(true))}
 
 function points(){const p=st&&st.me;const el=$('#pts');if(p&&p.score!=null){el.hidden=false;el.textContent=p.score.toLocaleString()+' pts'}else el.hidden=true}
 function show(){/* only redraw when something this phone shows has changed: other players' answers must not repaint the screen */
@@ -232,9 +224,9 @@ function remoteView(){let pin='';try{pin=localStorage.getItem('qsRemotePin.'+GAM
     if(pending&&nav.ack>=pending){pending=0;clearTimeout(tm);try{localStorage.setItem('qsRemotePin.'+GAME,pin)}catch(e){}}draw()};
   es2.addEventListener('put',h(false));es2.addEventListener('patch',h(true));es2.onopen=()=>$('#dot').classList.remove('off');es2.onerror=()=>$('#dot').classList.add('off');
   draw()}
-(async()=>{if(CLOUDM){try{const c=new AbortController();setTimeout(()=>c.abort(),3000);setInfo(await (await fetch(fbu('info'),{signal:c.signal})).json())}catch(e){}}
+(async()=>{if(!CLOUDM){$('#main').innerHTML='<div class="center"><h2>This join page is not set up yet</h2></div>';return}{try{const c=new AbortController();setTimeout(()=>c.abort(),3000);setInfo(await (await fetch(fbu('info'),{signal:c.signal})).json())}catch(e){}}
   if(CLOUDM&&!H.get('g')&&!REMOTE)return codeView();
-  if(REMOTE)return remoteView();if(!(me&&me.pid))return joinView();if(!CLOUDM)return connect();
+  if(REMOTE)return remoteView();if(!(me&&me.pid))return joinView();
   let s=null;try{s=await (await fetch(fbu('state'))).json()}catch(e){}
   if(s&&s.epoch&&me.epoch===s.epoch&&s.view&&s.view!=='lobby')return connect();
   welcomeView()})();
