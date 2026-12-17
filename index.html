@@ -140,14 +140,14 @@ function onCloudState(){const s=tree||{};
   if((s.view==='answer'||s.view==='wait')&&picked[s.qid]!=null)mine.answered=picked[s.qid];
   if((s.view==='tie'||s.view==='tiedone')&&myGuess!=null)mine.guess=myGuess;
   st={...s,view:s.view||'lobby',me:mine};show()}
-function joinView(msg,pre){pre=pre||me;
+function joinView(msg,pre){show.last='';pre=pre||me;
   $('#main').innerHTML=`<div class="center"><h1>Christmas<br>Quiz</h1><div class="shapes">${[0,1,2,3].map(i=>`<span class="c${i}">${shape(i)}</span>`).join('')}</div>${roundsHtml()}<p class="soft">Enter your player name to join</p><input id="nm" maxlength="24" placeholder="Player name" autocomplete="off" enterkeyhint="go" value="${esc(pre?(pre.base||pre.name):'')}"><label class="elfbox"><input type="checkbox" id="elf" ${pre&&pre.elf?'checked':''}><span>🧝 Elf up my name</span></label><button class="btn" id="go">Join the quiz</button><p class="soft" id="err">${esc(msg||'')}</p></div>`;
   const go=async()=>{const base=$('#nm').value.trim();if(!base){$('#err').textContent='Please type your player name.';return}
     const elf=$('#elf').checked,name=elf?(pre&&pre.elf&&pre.base===base&&pre.name?pre.name:elfUp(base)):base;if(me&&me.pid&&CLOUDM)fetch(fbu('in/players/'+me.pid),{method:'DELETE'}).catch(()=>{});me=null;
     $('#go').disabled=true;try{me=await doJoin(name);me.base=base;me.elf=elf;me.fresh=elf;saveMe();connect()}catch(e){$('#go').disabled=false;$('#err').textContent='Could not join: '+(e.message||'check your connection')}};
   $('#go').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()}}
 
-function connect(){if(es)es.close();$('#myname').textContent=me.name;
+function connect(){show.last='';if(es)es.close();$('#myname').textContent=me.name;
   if(CLOUDM){tree={};es=new EventSource(fbu('state'));es.onopen=()=>$('#dot').classList.remove('off');es.onerror=()=>$('#dot').classList.add('off');
     const h=patch=>e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(!m||typeof m.path!=='string')return;tree=applyFb(tree,m.path,m.data,patch);onCloudState()};
     es.addEventListener('put',h(false));es.addEventListener('patch',h(true));return}
@@ -160,7 +160,8 @@ function connect(){if(es)es.close();$('#myname').textContent=me.name;
     st=s;show()}}
 
 function points(){const p=st&&st.me;const el=$('#pts');if(p&&p.score!=null){el.hidden=false;el.textContent=p.score.toLocaleString()+' pts'}else el.hidden=true}
-function show(){cancelAnimationFrame(timerRaf);points();const s=st,m=$('#main'),mine=s.me||{};
+function show(){/* only redraw when something this phone shows has changed: other players' answers must not repaint the screen */
+  const sig=JSON.stringify(st,(k,v)=>k==='nav'||k==='per'||k==='left'?undefined:v);if(sig===show.last)return;show.last=sig;cancelAnimationFrame(timerRaf);points();const s=st,m=$('#main'),mine=s.me||{};
   if(mine.name)$('#myname').textContent=mine.name;
   switch(s.view){
   case 'lobby':m.innerHTML=`<div class="center"><h2>You’re in!</h2>${me.elf?`<p class="soft">Your elf name is</p><div class="elfname">🧝 ${esc(me.name)}</div><p class="soft">Look for it on the big screen.</p>`:`<p class="soft">Look for <b>${esc(me.name)}</b> on the big screen.</p>`}<div class="spin"></div><p class="soft">Waiting for the host to start…</p>${roundsHtml()}${CLOUDM?'<button class="btn ghost" id="chg">Change name</button>':''}</div>`;if(CLOUDM)$('#chg').onclick=()=>{es.close();joinView('',me)};break;
@@ -188,7 +189,7 @@ function show(){cancelAnimationFrame(timerRaf);points();const s=st,m=$('#main'),
 async function answer(qid,o){if(picked[qid]!=null)return;picked[qid]=o;buzz(30);show();
   try{await sendAnswer(qid,o)}catch(e){}}
 
-function welcomeView(){$('#main').innerHTML=`<div class="center"><h1>Welcome back!</h1><p class="soft">Last time you played as</p><div class="elfname">${esc(me.name)}</div><button class="btn" id="cont">Continue as ${esc(me.base||me.name)}</button><button class="btn ghost" id="chg">Change name</button><p class="soft" id="err"></p></div>`;
+function welcomeView(){show.last="";$('#main').innerHTML=`<div class="center"><h1>Welcome back!</h1><p class="soft">Last time you played as</p><div class="elfname">${esc(me.name)}</div><button class="btn" id="cont">Continue as ${esc(me.base||me.name)}</button><button class="btn ghost" id="chg">Change name</button><p class="soft" id="err"></p></div>`;
   $('#cont').onclick=async()=>{$('#cont').disabled=true;try{const keep=me;me=await doJoin(keep.name);me.base=keep.base;me.elf=keep.elf;saveMe();connect()}catch(e){$('#cont').disabled=false;$('#err').textContent='Could not join: '+(e.message||'check your connection')}};
   $('#chg').onclick=()=>joinView('',me)}
 function remoteView(){let pin='';try{pin=localStorage.getItem('xmasRemotePin.'+GAME)||''}catch(e){}
