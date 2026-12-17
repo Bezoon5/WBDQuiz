@@ -72,12 +72,6 @@ button{font:inherit;cursor:pointer}
 .elfbox{display:flex;align-items:center;gap:10px;margin:12px auto 4px;font-size:18px;font-weight:600;cursor:pointer;justify-content:center}
 .elfbox input{width:24px;height:24px;accent-color:#2fb36b;margin:0}
 .elfname{font-size:30px;font-weight:700;color:#ffd54a;margin:6px 0 10px;text-align:center;line-height:1.2;animation:hIn .7s cubic-bezier(.2,1.6,.4,1) both}
-#hot{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(circle,#000d 35%,#000b 80%)}
-#hot .hin{display:flex;flex-direction:column;align-items:center;animation:hIn .7s cubic-bezier(.2,1.6,.4,1) both}
-#hot.out .hin{animation:hOut .4s ease-in both}
-#hot img{width:min(82vw,420px);height:auto;filter:drop-shadow(0 10px 30px #000a);animation:hWob 1.2s ease-in-out .7s infinite}
-#hot .ht{font-size:54px;font-weight:700;color:#ffd54a;text-shadow:0 4px 0 #b3261e,0 8px 24px #000a;transform:rotate(-4deg);margin-bottom:-10px;z-index:1}
-#hot .hs{font-size:30px;font-weight:700;color:#fff;text-shadow:0 3px 0 #0008;margin-top:-6px}
 @keyframes hIn{0%{transform:scale(.1) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
 @keyframes hOut{to{transform:scale(.3) rotate(15deg);opacity:0}}
 @keyframes hWob{50%{transform:rotate(-4deg) scale(1.04)}}
@@ -111,11 +105,6 @@ const fbu=p=>`${DB}/games/${GAME}/${p}.json`;
 const put=(p,b)=>fetch(fbu(p),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
 const saveMe=()=>{try{localStorage.setItem(LS,JSON.stringify(me))}catch(e){}};
 const forget=()=>{me=null;try{localStorage.removeItem(LS)}catch(e){}};
-const hotSeen={},stickerP={};
-function hotPop(n,k){if(!CLOUDM)return;const key=k===5?'sticker5':'sticker';stickerP[key]=stickerP[key]||fetch(fbu(key)).then(r=>r.json()).catch(()=>null);
-  stickerP[key].then(b64=>{if(!b64||typeof b64!=='string'){stickerP[key]=null;return}let el=document.getElementById('hot');if(el)el.remove();
-    el=document.createElement('div');el.id='hot';el.innerHTML=`<div class="hin"><div class="ht">${k===5?'Unstoppable!':'On fire!'}</div><img alt="" src="data:image/webp;base64,${b64}"><div class="hs">${n} in a row!</div></div>`;
-    document.body.appendChild(el);buzz([80,50,80,50,160]);const hide=()=>{el.classList.add('out');setTimeout(()=>el.remove(),400)};el.onclick=hide;setTimeout(hide,4200)})}
 const ELF=["the Tinsel Muncher", "Sparkle-Socks", "Jingle Pants", "the Mince Pie Bandit", "Twinkletoes", "the Bauble Juggler", "Sugarplum McSnuggles", "the Sprout Dodger", "Frosty-Fingers", "the Gingerbread Hoarder", "Pudding-Pockets", "the Cracker Snapper", "Wrapping-Paper Ninja", "the Candy Cane Crusher", "Snowflake Sniffer", "the Eggnog Guzzler", "Merry McJingles", "the Chimney Inspector", "Glitter-Britches", "the Stocking Stuffer", "Holly Jolly Wobblebottom", "the Reindeer Whisperer", "Cinnamon Sparklebum", "the Sleigh Mechanic", "Figgy McPudding", "the Mistletoe Lurker", "Tangled-Fairy-Lights", "the Turkey Tickler", "Pickle Ornament Finder", "the Elf on the Shelf", "Snowball Sniper", "the Present Peeker", "Buttons McFroststorm", "the Yule Log Roller", "Pine-Needle Picker", "the Naughty-List Negotiator"];
 function elfUp(n){return n+' '+ELF[Math.floor(Math.random()*ELF.length)]}
 const ROUNDS=[{"title": "Christmas Crackers", "icon": "🎅"}, {"title": "The Year That Was: 2026", "icon": "🌍"}, {"title": "Celebrations Around the World", "icon": "🪔"}, {"title": "Flow Ho Ho!", "icon": "🔬"}];
@@ -177,7 +166,7 @@ function show(){/* only redraw when something this phone shows has changed: othe
   case 'wait':m.innerHTML=`<div class="center"><div class="spin"></div><h2>Time’s up!</h2><p class="soft">Here comes the answer…</p></div>`;break;
   case 'reveal':{const ok=mine.ok;
     m.innerHTML=`<div class="res ${ok?'ok':'no'}"><div class="mark">${ok?OK:NO}</div><h1>${ok?'Correct!':mine.answered==null?'Too slow!':'Not quite'}</h1>${ok?`<div class="pill">+${(mine.p||0).toLocaleString()}</div>`:''}${mine.streak>=2?`<p>${mine.streak} in a row!</p>`:''}<p class="rank">${mine.rank?`You’re in ${ord(mine.rank)} place`:s.hidden?'Scores are secret until the final reveal':''}</p></div>`;buzz(ok?[60,40,60]:200);
-    const hk=mine.streak>=5&&mine.streak%5===0?5:mine.streak>=3&&mine.streak%3===0?3:0;if(ok&&hk&&!hotSeen[s.qid]){hotSeen[s.qid]=1;hotPop(mine.streak,hk)}break}
+    break}
   case 'board':if(s.hidden){m.innerHTML=`<div class="center"><p class="soft">Leaderboard locked</p><div class="place">🤫</div><p>Scores are secret until the final reveal.</p><p class="soft">Who’s winning? Keep going!</p></div>`;break}m.innerHTML=`<div class="center"><p class="soft">${esc(s.title||'Scoreboard')}</p>${mine.rank?`<div class="place">${ord(mine.rank)}</div><p>${(mine.score||0).toLocaleString()} points</p>`:''}<p class="soft">${mine.rank===1?'You’re top of the leaderboard!':'Keep going!'}</p></div>`;break;
   case 'tie':{if(mine.guess!=null){m.innerHTML=`<div class="center"><h2>Tie-breaker guess sent</h2><div class="place">${esc(mine.guess)}</div><p class="soft">days</p></div>`;break}
     m.innerHTML=`<div class="center"><p class="soft">Tie-breaker</p><div class="q">${esc(s.q)}</div><input id="g" type="number" inputmode="decimal" step="any" placeholder="Your guess in days"><button class="btn" id="gs">Send guess</button></div>`;
