@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#06211a">
+<title>WBD Christmas Quiz</title>
+<meta name="apple-mobile-web-app-title" content="WBD Quiz">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#06211a;--berry:#c8102e;--gold:#f6c344;--ink:#13221c;--red:#e21b3c;--blue:#1368ce;--yellow:#d89e00;--green:#26890c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{color:#fffdf7;font:17px/1.35 Fredoka,"Nunito","SF Pro Rounded",ui-rounded,system-ui,-apple-system,sans-serif;background:radial-gradient(110% 60% at 50% 120%,#8a1226 0,transparent 60%),radial-gradient(90% 60% at 50% -10%,#1f7556 0,transparent 62%),var(--night);overflow:hidden;-webkit-user-select:none;user-select:none}
+#app{height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;font-size:15px;min-height:30px}
+.bar .me{display:flex;align-items:center;gap:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bar .pts{background:#ffffff22;border-radius:20px;padding:3px 12px;white-space:nowrap}
+.dotc{width:12px;height:12px;border-radius:50%;background:#5fd068;flex:none}
+.dotc.off{background:#ff5a6e}
+main{flex:1;display:flex;flex-direction:column;min-height:0;padding-top:10px}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+h1{font-size:44px;line-height:1;margin:0;font-weight:700}
+h2{font-size:30px;line-height:1.1;margin:0;font-weight:700}
+p{margin:0}.soft{opacity:.8}
+input{font:inherit;font-size:20px;width:100%;max-width:340px;padding:14px 16px;border-radius:14px;border:0;background:#fff;color:var(--ink);text-align:center;-webkit-user-select:text;user-select:text}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:14px;padding:14px 30px;font-weight:600;font-size:20px;background:var(--gold);color:#2b1d00;box-shadow:0 5px 0 #a07a14;width:100%;max-width:340px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #a07a14}
+.btn:disabled{opacity:.5}
+.q{background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;font-weight:600;font-size:clamp(17px,5vw,22px);line-height:1.2;text-align:center;box-shadow:0 6px 20px #0005}
+.timebar{height:8px;background:#ffffff22;border-radius:8px;overflow:hidden;margin:10px 0}
+.timebar i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left}
+.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px;min-height:0}
+.t{border:0;border-radius:16px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;font-weight:600;font-size:clamp(16px,4.6vw,21px);line-height:1.15;box-shadow:inset 0 -6px 0 #0003;transition:transform .1s,opacity .3s;animation:pop .35s both}
+.t:active{transform:scale(.96)}
+.t svg{width:46px;height:46px;filter:drop-shadow(0 3px 0 #0003)}
+.c0{background:var(--red)}.c1{background:var(--blue)}.c2{background:var(--yellow)}.c3{background:var(--green)}
+.big{width:120px;height:120px;border-radius:28px;display:grid;place-items:center;box-shadow:inset 0 -8px 0 #0003;animation:pop .4s both}
+.big svg{width:60px;height:60px}
+.res{flex:1;margin:-10px -12px calc(-12px - env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:20px;animation:fade .3s both}
+.res.ok{background:#26890c}.res.no{background:#c8102e}
+.res .mark{width:110px;height:110px;border-radius:50%;background:#ffffff2e;display:grid;place-items:center;animation:pop .5s .1s both}
+.res .mark svg{width:64px;height:64px}
+.pill{background:#0000002e;border-radius:30px;padding:10px 22px;font-size:26px;font-weight:700}
+.rank{font-size:20px}
+.spin{width:54px;height:54px;border-radius:50%;border:6px solid #ffffff2e;border-top-color:var(--gold);animation:spin 1s linear infinite}
+.shapes{display:flex;gap:10px}.shapes span{width:34px;height:34px;border-radius:8px;display:grid;place-items:center}.shapes svg{width:17px;height:17px}
+.place{font-size:96px;font-weight:700;line-height:1;color:var(--gold);text-shadow:0 6px 0 #0005}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+@keyframes fade{from{opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#myname{display:inline-block;max-width:62vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.remote{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;padding:10px 0}
+.remote .rw{font-size:18px;text-align:center}.remote .rc{font-size:22px;font-weight:700;color:#ffd54a;margin:0}
+.rnext{max-width:none;min-height:34vh;font-size:34px;border-radius:24px}
+.rrow{display:flex;gap:12px;width:100%}.rrow .btn{flex:1;margin:0}
+.btn:disabled{opacity:.5}.lnk{background:none;border:0;color:#ffffff99;text-decoration:underline;font:inherit;margin-top:8px}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}}
+.rounds{display:grid;gap:8px;width:100%;max-width:340px;margin:4px auto 14px}
+.rnd{display:flex;align-items:center;gap:12px;background:#ffffff12;border:1px solid #ffffff1f;border-radius:14px;padding:9px 14px;text-align:left;animation:drop .5s both}
+.rnd .ri{font-size:26px;width:32px;text-align:center}.rnd .rt{display:flex;flex-direction:column;font-weight:600;font-size:17px;line-height:1.2}
+.rnd small{font-size:12px;font-weight:500;color:#f6c344;letter-spacing:.06em;text-transform:uppercase}
+.btn.ghost{background:transparent;border:2px solid #ffffff55;color:#fff;box-shadow:none;margin-top:12px}
+.elfbox{display:flex;align-items:center;gap:10px;margin:12px auto 4px;font-size:18px;font-weight:600;cursor:pointer;justify-content:center}
+.elfbox input{width:24px;height:24px;accent-color:#2fb36b;margin:0}
+.elfname{font-size:30px;font-weight:700;color:#ffd54a;margin:6px 0 10px;text-align:center;line-height:1.2;animation:hIn .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes hIn{0%{transform:scale(.1) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes hOut{to{transform:scale(.3) rotate(15deg);opacity:0}}
+@keyframes hWob{50%{transform:rotate(-4deg) scale(1.04)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bar"><span class="me"><span class="dotc" id="dot"></span><span id="myname">Christmas Quiz</span></span><span class="pts" id="pts" hidden></span></div>
+  <main id="main"><div class="center"><div class="spin"></div><p>Connecting…</p></div></main>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SH=['<path d="M12 2.5 22.5 20.5h-21z"/>','<path d="M12 1.5 22.5 12 12 22.5 1.5 12z"/>','<circle cx="12" cy="12" r="10"/>','<rect x="2.5" y="2.5" width="19" height="19" rx="1.5"/>'];
+const shape=i=>`<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true">${SH[i]}</svg>`;
+const OK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+const NO='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10]||'th');
+// Online mode: the database address and game code come from the link (#g=CODE&db=...) or from CFG below.
+const CFG={db:"https://wbdquiz-default-rtdb.europe-west1.firebasedatabase.app",game:'XMAS'};
+const H=new URLSearchParams(location.hash.slice(1));
+const DB=(()=>{let d=H.get('db')||(/^__/.test(CFG.db)?'':CFG.db);d=d.trim().replace(/\/+$/,'');if(d&&!/^https?:\/\//.test(d))d='https://'+d;return d})();
+const GAME=(H.get('g')||CFG.game||'XMAS').replace(/[^A-Za-z0-9_-]/g,'');
+const CLOUDM=!!DB,REMOTE=H.get('remote')==='1'&&CLOUDM;
+const LS=CLOUDM?'xq.cloud.'+GAME:'xq.me';
+let me=null;try{me=JSON.parse(localStorage.getItem(LS))}catch(e){}
+let st=null,picked={},es=null,timerRaf=0,myGuess=null,tree={};
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const fbu=p=>`${DB}/games/${GAME}/${p}.json`;
+const put=(p,b)=>fetch(fbu(p),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const saveMe=()=>{try{localStorage.setItem(LS,JSON.stringify(me))}catch(e){}};
+const forget=()=>{me=null;try{localStorage.removeItem(LS)}catch(e){}};
+const ELF=["the Tinsel Muncher", "Sparkle-Socks", "Jingle Pants", "the Mince Pie Bandit", "Twinkletoes", "the Bauble Juggler", "Sugarplum McSnuggles", "the Sprout Dodger", "Frosty-Fingers", "the Gingerbread Hoarder", "Pudding-Pockets", "the Cracker Snapper", "Wrapping-Paper Ninja", "the Candy Cane Crusher", "Snowflake Sniffer", "the Eggnog Guzzler", "Merry McJingles", "the Chimney Inspector", "Glitter-Britches", "the Stocking Stuffer", "Holly Jolly Wobblebottom", "the Reindeer Whisperer", "Cinnamon Sparklebum", "the Sleigh Mechanic", "Figgy McPudding", "the Mistletoe Lurker", "Tangled-Fairy-Lights", "the Turkey Tickler", "Pickle Ornament Finder", "the Elf on the Shelf", "Snowball Sniper", "the Present Peeker", "Buttons McFroststorm", "the Yule Log Roller", "Pine-Needle Picker", "the Naughty-List Negotiator"];
+function elfUp(n){return n+' '+ELF[Math.floor(Math.random()*ELF.length)]}
+const ROUNDS=[{"title": "Christmas Crackers", "icon": "🎅"}, {"title": "The Year That Was: 2026", "icon": "🌍"}, {"title": "Celebrations Around the World", "icon": "🪔"}, {"title": "Flow Ho Ho!", "icon": "🔬"}];
+function roundsHtml(){return ROUNDS.length?`<div class="rounds">${ROUNDS.map((r,i)=>`<div class="rnd" style="animation-delay:${.1+i*.08}s"><span class="ri">${r.icon||''}</span><span class="rt"><small>Round ${i+1}</small>${esc(r.title)}</span></div>`).join('')}</div>`:''}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+async function doJoin(name){
+  if(CLOUDM){const pid=(me&&me.pid)||Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,'0')).join('');
+    const r=await put('in/players/'+pid,{name:name.slice(0,44),t:{'.sv':'timestamp'}});if(!r.ok)throw new Error('the quiz is not open yet');
+    let ep=null;try{const s=await (await fetch(fbu('state/epoch'))).json();ep=s}catch(e){}
+    return{pid,name:name.slice(0,44),epoch:ep}}
+  const r=await post('/api/join',{name,pid:me&&me.pid,tok:me&&me.tok});if(r.error)throw new Error(r.error);return r}
+function sendAnswer(qid,o){if(CLOUDM)return put(`in/answers/${qid}/${me.pid}`,{o,t:{'.sv':'timestamp'}});return post('/api/answer',{pid:me.pid,tok:me.tok,qid,o})}
+function sendTie(g){if(CLOUDM)return put('in/tie/'+me.pid,{g});return post('/api/tie',{pid:me.pid,tok:me.tok,g})}
+function applyFb(t,path,data,patch){const ks=path.split('/').filter(Boolean);if(!ks.length)return patch?Object.assign(t&&typeof t==='object'?t:{},data):(data&&typeof data==='object'?data:{});
+  let n=t;for(let i=0;i<ks.length-1;i++){if(!n[ks[i]]||typeof n[ks[i]]!=='object')n[ks[i]]={};n=n[ks[i]]}const k=ks[ks.length-1];
+  if(patch)n[k]=Object.assign(n[k]&&typeof n[k]==='object'?n[k]:{},data);else if(data==null)delete n[k];else n[k]=data;return t}
+function onCloudState(){const s=tree||{};
+  if(s.kicked&&s.kicked[me.pid]){es.close();forget();return joinView('You were removed by the host.')}
+  if(s.epoch&&me.epoch&&s.epoch!==me.epoch){es.close();const old=me;forget();picked={};myGuess=null;return joinView('A new quiz has started. Join again!',old)}
+  else if(s.epoch&&!me.epoch){me.epoch=s.epoch;saveMe()}
+  const per=s.per||{},mine={...(per[me.pid]||{})};
+  if((s.view==='answer'||s.view==='wait')&&picked[s.qid]!=null)mine.answered=picked[s.qid];
+  if((s.view==='tie'||s.view==='tiedone')&&myGuess!=null)mine.guess=myGuess;
+  st={...s,view:s.view||'lobby',me:mine};show()}
+function joinView(msg,pre){show.last='';pre=pre||me;
+  $('#main').innerHTML=`<div class="center"><h1>Christmas<br>Quiz</h1><div class="shapes">${[0,1,2,3].map(i=>`<span class="c${i}">${shape(i)}</span>`).join('')}</div>${roundsHtml()}<p class="soft">Enter your player name to join</p><input id="nm" maxlength="24" placeholder="Player name" autocomplete="off" enterkeyhint="go" value="${esc(pre?(pre.base||pre.name):'')}"><label class="elfbox"><input type="checkbox" id="elf" ${pre&&pre.elf?'checked':''}><span>🧝 Elf up my name</span></label><button class="btn" id="go">Join the quiz</button><p class="soft" id="err">${esc(msg||'')}</p></div>`;
+  const go=async()=>{const base=$('#nm').value.trim();if(!base){$('#err').textContent='Please type your player name.';return}
+    const elf=$('#elf').checked,name=elf?(pre&&pre.elf&&pre.base===base&&pre.name?pre.name:elfUp(base)):base;if(me&&me.pid&&CLOUDM)fetch(fbu('in/players/'+me.pid),{method:'DELETE'}).catch(()=>{});me=null;
+    $('#go').disabled=true;try{me=await doJoin(name);me.base=base;me.elf=elf;me.fresh=elf;saveMe();connect()}catch(e){$('#go').disabled=false;$('#err').textContent='Could not join: '+(e.message||'check your connection')}};
+  $('#go').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()}}
+
+function connect(){show.last='';if(es)es.close();$('#myname').textContent=me.name;
+  if(CLOUDM){tree={};es=new EventSource(fbu('state'));es.onopen=()=>$('#dot').classList.remove('off');es.onerror=()=>$('#dot').classList.add('off');
+    const h=patch=>e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(!m||typeof m.path!=='string')return;tree=applyFb(tree,m.path,m.data,patch);onCloudState()};
+    es.addEventListener('put',h(false));es.addEventListener('patch',h(true));return}
+  es=new EventSource(`/api/events?pid=${encodeURIComponent(me.pid)}&tok=${encodeURIComponent(me.tok)}`);
+  es.onopen=()=>$('#dot').classList.remove('off');
+  es.onerror=()=>$('#dot').classList.add('off');
+  es.onmessage=e=>{let s;try{s=JSON.parse(e.data)}catch(x){return}
+    if(s.view==='unknown'){es.close();forget();return joinView('The quiz was restarted. Please join again.')}
+    if(s.view==='kicked'){es.close();forget();return joinView('You were removed by the host.')}
+    st=s;show()}}
+
+function points(){const p=st&&st.me;const el=$('#pts');if(p&&p.score!=null){el.hidden=false;el.textContent=p.score.toLocaleString()+' pts'}else el.hidden=true}
+function show(){/* only redraw when something this phone shows has changed: other players' answers must not repaint the screen */
+  const sig=JSON.stringify(st,(k,v)=>k==='nav'||k==='per'||k==='left'?undefined:v);if(sig===show.last)return;show.last=sig;cancelAnimationFrame(timerRaf);points();const s=st,m=$('#main'),mine=s.me||{};
+  if(mine.name)$('#myname').textContent=mine.name;
+  switch(s.view){
+  case 'lobby':m.innerHTML=`<div class="center"><h2>You’re in!</h2>${me.elf?`<p class="soft">Your elf name is</p><div class="elfname">🧝 ${esc(me.name)}</div><p class="soft">Look for it on the big screen.</p>`:`<p class="soft">Look for <b>${esc(me.name)}</b> on the big screen.</p>`}<div class="spin"></div><p class="soft">Waiting for the host to start…</p>${roundsHtml()}${CLOUDM?'<button class="btn ghost" id="chg">Change name</button>':''}</div>`;if(CLOUDM)$('#chg').onclick=()=>{es.close();joinView('',me)};break;
+  case 'intro':m.innerHTML=`<div class="center"><p class="soft">Round ${s.round}</p><h2>${esc(s.title)}</h2><p class="soft">Get ready!</p></div>`;buzz(40);break;
+  case 'read':m.innerHTML=`<div class="center"><p class="soft">Question ${s.qnum}</p><div class="q">${esc(s.q)}</div><p class="soft">Answers coming up…</p></div>`;break;
+  case 'answer':{const mineP=picked[s.qid]??(mine.answered!=null?mine.answered:null);
+    if(mineP!=null){m.innerHTML=`<div class="center"><div class="big c${mineP}">${shape(mineP)}</div><h2>Locked in!</h2><p class="soft">Fingers crossed…</p></div>`;break}
+    const opts=Array.isArray(s.options)?s.options:Object.keys(s.options||{}).sort((x,y)=>x-y).map(k=>s.options[k]);
+    m.innerHTML=`<div class="q">${esc(s.q)}</div><div class="timebar"><i id="tb"></i></div><div class="grid">${opts.map((o,i)=>`<button class="t c${i}" data-o="${i}" style="animation-delay:${i*.06}s">${shape(i)}<span>${esc(o)}</span></button>`).join('')}</div>`;
+    m.querySelectorAll('.t').forEach(b=>b.onclick=()=>answer(s.qid,+b.dataset.o));
+    if(s.limit){const end=performance.now()+s.left*1000,tb=$('#tb');const f=()=>{const r=Math.max(0,(end-performance.now())/(s.limit*1000));if(tb)tb.style.transform=`scaleX(${r})`;if(r>0)timerRaf=requestAnimationFrame(f)};f()}else $('.timebar').style.visibility='hidden';
+    buzz(60);break}
+  case 'wait':m.innerHTML=`<div class="center"><div class="spin"></div><h2>Time’s up!</h2><p class="soft">Here comes the answer…</p></div>`;break;
+  case 'reveal':{const ok=mine.ok;
+    m.innerHTML=`<div class="res ${ok?'ok':'no'}"><div class="mark">${ok?OK:NO}</div><h1>${ok?'Correct!':mine.answered==null?'Too slow!':'Not quite'}</h1>${ok?`<div class="pill">+${(mine.p||0).toLocaleString()}</div>`:''}${mine.streak>=2?`<p>${mine.streak} in a row!</p>`:''}<p class="rank">${mine.rank?`You’re in ${ord(mine.rank)} place`:s.hidden?'Scores are secret until the final reveal':''}</p></div>`;buzz(ok?[60,40,60]:200);
+    break}
+  case 'board':if(s.hidden){m.innerHTML=`<div class="center"><p class="soft">Leaderboard locked</p><div class="place">🤫</div><p>Scores are secret until the final reveal.</p><p class="soft">Who’s winning? Keep going!</p></div>`;break}m.innerHTML=`<div class="center"><p class="soft">${esc(s.title||'Scoreboard')}</p>${mine.rank?`<div class="place">${ord(mine.rank)}</div><p>${(mine.score||0).toLocaleString()} points</p>`:''}<p class="soft">${mine.rank===1?'You’re top of the leaderboard!':'Keep going!'}</p></div>`;break;
+  case 'tie':{if(mine.guess!=null){m.innerHTML=`<div class="center"><h2>Tie-breaker guess sent</h2><div class="place">${esc(mine.guess)}</div><p class="soft">days</p></div>`;break}
+    m.innerHTML=`<div class="center"><p class="soft">Tie-breaker</p><div class="q">${esc(s.q)}</div><input id="g" type="number" inputmode="decimal" step="any" placeholder="Your guess in days"><button class="btn" id="gs">Send guess</button></div>`;
+    $('#gs').onclick=async()=>{const v=$('#g').value.trim();if(v===''||!isFinite(+v))return;$('#gs').disabled=true;try{await sendTie(+v);if(CLOUDM){myGuess=+v;onCloudState()}}catch(e){$('#gs').disabled=false}};break}
+  case 'tiedone':m.innerHTML=`<div class="center"><p class="soft">The answer is</p><div class="place">${esc(s.answer)}</div><p>days</p>${mine.guess!=null?`<p class="soft">You guessed ${esc(mine.guess)}</p>`:''}</div>`;break;
+  case 'podium':m.innerHTML=`<div class="center"><h2>And the winners are…</h2><p class="soft">Eyes on the big screen!</p><div class="spin"></div></div>`;break;
+  case 'final':m.innerHTML=`<div class="center"><p class="soft">You finished</p><div class="place">${mine.rank?ord(mine.rank):'–'}</div><p>${(mine.score||0).toLocaleString()} points</p><h2>Merry Christmas!</h2></div>`;break;
+  default:m.innerHTML=`<div class="center"><div class="spin"></div><p class="soft">Watch the big screen…</p></div>`}}
+async function answer(qid,o){if(picked[qid]!=null)return;picked[qid]=o;buzz(30);show();
+  try{await sendAnswer(qid,o)}catch(e){}}
+
+function welcomeView(){show.last="";$('#main').innerHTML=`<div class="center"><h1>Welcome back!</h1><p class="soft">Last time you played as</p><div class="elfname">${esc(me.name)}</div><button class="btn" id="cont">Continue as ${esc(me.base||me.name)}</button><button class="btn ghost" id="chg">Change name</button><p class="soft" id="err"></p></div>`;
+  $('#cont').onclick=async()=>{$('#cont').disabled=true;try{const keep=me;me=await doJoin(keep.name);me.base=keep.base;me.elf=keep.elf;saveMe();connect()}catch(e){$('#cont').disabled=false;$('#err').textContent='Could not join: '+(e.message||'check your connection')}};
+  $('#chg').onclick=()=>joinView('',me)}
+function remoteView(){let pin='';try{pin=localStorage.getItem('xmasRemotePin.'+GAME)||''}catch(e){}
+  const m=$('#main');$('#myname').textContent='Host remote';let nav={},pending=0,tm=0;
+  const draw=()=>{if(!pin){m.innerHTML=`<div class="center"><h1>Host remote</h1><p class="soft">Enter the PIN shown in host controls on the laptop.</p><input id="pin" inputmode="numeric" maxlength="6" placeholder="PIN" autocomplete="off"><button class="btn" id="pgo">Connect</button><p class="soft" id="err"></p></div>`;
+      $('#pgo').onclick=()=>{const v=$('#pin').value.trim();if(!v)return;pin=v;send('ping',true)};return}
+    m.innerHTML=`<div class="remote"><p class="soft rw">${esc(nav.where||'Waiting for the laptop…')}</p>${nav.cnt?`<p class="rc">${esc(nav.cnt)}</p>`:''}
+      <button class="btn rnext" id="rn"${pending?' disabled':''}>${esc(nav.next||'Next')}</button>
+      <div class="rrow"><button class="btn ghost" id="rb"${nav.back?'':' disabled'}>Back</button><button class="btn ghost" id="rm">Music on/off</button></div>
+      <button class="lnk" id="rout">Forget PIN</button><p class="soft" id="err"></p></div>`;
+    $('#rn').onclick=()=>send('next');$('#rb').onclick=()=>send('back');$('#rm').onclick=()=>send('music');$('#rout').onclick=()=>{pin='';try{localStorage.removeItem('xmasRemotePin.'+GAME)}catch(e){}draw()}};
+  const send=async(a,first)=>{const n=Date.now();pending=n;draw();buzz(30);
+    try{await put('in/remote',{a,n,pin})}catch(e){}
+    clearTimeout(tm);tm=setTimeout(()=>{if(pending!==n)return;pending=0;if(first){pin='';draw();$('#err').textContent='Wrong PIN, or the laptop isn’t connected.'}else{draw();$('#err').textContent='The laptop didn’t respond. Check its connection.'}},3500)};
+  const es2=new EventSource(fbu('state/nav'));let t={};
+  const h=patch=>e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}if(!d||typeof d.path!=='string')return;t=applyFb(t,d.path,d.data,patch);nav=t||{};
+    if(pending&&nav.ack>=pending){pending=0;clearTimeout(tm);try{localStorage.setItem('xmasRemotePin.'+GAME,pin)}catch(e){}}draw()};
+  es2.addEventListener('put',h(false));es2.addEventListener('patch',h(true));es2.onopen=()=>$('#dot').classList.remove('off');es2.onerror=()=>$('#dot').classList.add('off');
+  draw()}
+(async()=>{if(REMOTE)return remoteView();if(!(me&&me.pid))return joinView();if(!CLOUDM)return connect();
+  let s=null;try{s=await (await fetch(fbu('state'))).json()}catch(e){}
+  if(s&&s.epoch&&me.epoch===s.epoch&&s.view&&s.view!=='lobby')return connect();
+  welcomeView()})();
+}
+</script>
+</body>
+</html>

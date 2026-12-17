@@ -8,9 +8,9 @@
 <title>Quiz</title>
 <meta name="apple-mobile-web-app-title" content="WBD Quiz">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<link rel="manifest" href="../manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bgimg:#150833;--night:#150833;--berry:#c8102e;--gold:#f6c344;--ink:#13221c;--red:#e21b3c;--blue:#1368ce;--yellow:#d89e00;--green:#26890c}
@@ -76,6 +76,7 @@ button{font:inherit;cursor:pointer}
 @keyframes hOut{to{transform:scale(.3) rotate(15deg);opacity:0}}
 @keyframes hWob{50%{transform:rotate(-4deg) scale(1.04)}}
 .grid .t:nth-child(3):last-child{grid-column:1/-1}
+.homeL{display:inline-block;margin-top:18px;color:inherit;opacity:.8;text-decoration:none;font-weight:600;font-size:17px;padding:10px}
 </style>
 </head>
 <body>
@@ -156,8 +157,10 @@ function onCloudState(){const s=tree||{};
   if((s.view==='answer'||s.view==='wait')&&picked[s.qid]!=null)mine.answered=picked[s.qid];
   if((s.view==='tie'||s.view==='tiedone')&&myGuess!=null)mine.guess=myGuess;
   st={...s,view:s.view||'lobby',me:mine};show()}
+const APPMODE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1/.test(location.search);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js').catch(()=>{});
 function codeView(){let last='';try{last=localStorage.getItem('qs.lastCode')||''}catch(e){}
-  $('#main').innerHTML=`<div class="center"><h1>Join the quiz</h1><div class="shapes">${[0,1,2,3].map(i=>`<span class="c${i}">${shape(i)}</span>`).join('')}</div><p class="soft">Type the game code shown on the big screen</p><input id="gc" maxlength="20" placeholder="Game code" autocomplete="off" autocapitalize="characters" enterkeyhint="go" value="${esc(last)}" style="text-transform:uppercase;letter-spacing:.15em"><button class="btn" id="gcgo">Next</button><p class="soft" id="err"></p></div>`;
+  $('#main').innerHTML=`<div class="center"><h1>Join the quiz</h1><div class="shapes">${[0,1,2,3].map(i=>`<span class="c${i}">${shape(i)}</span>`).join('')}</div><p class="soft">Type the game code shown on the big screen</p><input id="gc" maxlength="20" placeholder="Game code" autocomplete="off" autocapitalize="characters" enterkeyhint="go" value="${esc(last)}" style="text-transform:uppercase;letter-spacing:.15em"><button class="btn" id="gcgo">Next</button><p class="soft" id="err"></p>${APPMODE?'<a class="homeL" href="../">‹ Back to Home</a>':''}</div>`;
   const go=async()=>{const c=$('#gc').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'');if(!c){$('#err').textContent='Please type the game code.';return}
     try{const r=await fetch(`${DB}/games/${c}/info.json`);const j=await r.json();if(!j){$('#err').textContent='No quiz found with that code. Check the big screen.';return}}catch(e){$('#err').textContent='Could not connect. Check your internet connection.';return}
     try{localStorage.setItem('qs.lastCode',c)}catch(e){}location.replace('#g='+c);location.reload()};
