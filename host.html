@@ -432,6 +432,111 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .qr-self{background:#fff;border-radius:14px;padding:10px;width:min(240px,70%);margin:12px auto}
 .selfres td,.selfres th{padding:6px 8px;text-align:left;border-bottom:1px solid #ffffff1a;font-size:15px}.selfres{width:100%;border-collapse:collapse}
 .su-in .su-ai{border:0;background:#ffffff14;border-radius:14px;margin-top:14px}
+/* 1.3 design pass: SF-style glyphs, large-title setup, lobby with QR card + game code, round tiles, player pills */
+.gl{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn .gl{width:19px;height:19px;margin-right:8px;vertical-align:-3px}
+/* setup */
+.nav{padding:12px 14px;border-bottom:1px solid #ffffff12}
+.nav h2{font-size:19px;font-weight:800;letter-spacing:-.01em}
+.nb{font-size:17px}.nb.done{font-weight:700;font-size:18px}
+.nb.bk{display:inline-flex;align-items:center;gap:2px;padding:4px 6px 4px 0}
+.nb.bk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.nav .nl{justify-self:start}
+.hero1{padding:22px 0 4px;gap:6px}
+.hero1 b{font-size:clamp(28px,4vw,36px);font-weight:800;letter-spacing:-.025em;line-height:1.1}
+.hero1 span{font-size:15px;opacity:.62}
+.h1i{width:88px;height:88px;border-radius:22px;font-size:46px;margin-bottom:10px;background:linear-gradient(160deg,#1a4aa8,#081f5c);border:1.5px solid #ffffff4d;box-shadow:0 0 0 4px #5b8ef81f,0 0 34px #4f8dff66,0 12px 30px #0009}
+.h1i.logo svg{width:56%;height:56%}
+.grp{margin:22px 0}
+.gh{font-size:13px;font-weight:600;letter-spacing:.07em;opacity:.55;margin:0 0 8px 16px}
+.list{background:#ffffff0f;border:1px solid #ffffff14;border-radius:16px}
+.cell{min-height:56px;padding:10px 16px;gap:14px;font-size:17px;font-weight:500}
+.cell+.cell,.list>input+.cell{border-top:0}
+.cell+.cell::before,.list>input+.cell::before{content:'';position:absolute;top:0;left:64px;right:0;height:1px;background:#ffffff17}
+.cell+.cell:not(:has(.ci))::before{left:16px}
+.ct small{font-weight:400;margin-top:1px}
+.ci{width:34px;height:34px;border-radius:9px;background:var(--ib);background:linear-gradient(180deg,color-mix(in srgb,var(--ib) 72%,#fff),var(--ib) 70%);box-shadow:inset 0 0 0 .5px #ffffff38;font-size:18px}
+.ci .gl{width:20px;height:20px;stroke-width:2.1}
+.ci .rl{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.ci .re{font-size:18px}
+.chev{opacity:.4;width:15px;height:15px}
+.cv{opacity:.6}
+@media (max-width:760px){
+ .setup{padding:0!important;background:var(--night,#071a4a)!important}
+ .su-in{border-radius:0!important;border:0!important;min-height:100dvh;box-shadow:none!important;padding-bottom:max(24px,env(safe-area-inset-bottom))!important}
+ .nav{padding-top:max(12px,env(safe-area-inset-top))}
+ .pg{padding:4px 16px 0}
+ .hero1 span{white-space:nowrap;font-size:14px}
+}
+html[data-theme=wbd] .nb{color:#3d95ff}
+html[data-theme=wbd] .list{background:rgba(8,22,62,.6);border-color:rgba(140,170,255,.16)}
+/* lobby */
+.lobby{gap:5vw}
+.side{display:flex;flex-direction:column;align-items:stretch;text-align:center;max-width:620px;width:100%;justify-self:center}
+h1.title{text-shadow:none;font-weight:800;letter-spacing:-.035em;text-align:center}
+.sub{text-align:center;opacity:.72;font-size:clamp(17px,1.6vw,22px);margin:0 0 22px}
+.joinp{border-radius:24px;padding:clamp(18px,2.2vw,28px) clamp(18px,2.4vw,30px);width:min(100%,460px)}
+.qr svg,.qr img{max-width:min(340px,46vh)}
+.jl{font-size:16px;color:#5b6474;opacity:1;margin-top:12px}
+.url{font-size:clamp(17px,1.8vw,24px);color:#0b1530;letter-spacing:-.01em}
+.gc{border-top:1px solid #e2e6ee;margin-top:14px;padding-top:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.gc span{font-size:15px;color:#6b7280}
+.gc b{font-size:clamp(40px,4.8vw,66px);font-weight:800;line-height:1;letter-spacing:.06em;color:#0b1530}
+.lrounds{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 22px}
+.lr{flex-direction:column;justify-content:center;text-align:center;gap:4px;padding:18px 12px 16px;border-radius:18px;background:#ffffff0d;border:1px solid #ffffff1f}
+.lr .li{display:grid;place-items:center;height:50px;margin-bottom:6px}
+.lr .rl{width:46px;height:46px;fill:none;stroke:var(--rl,var(--gold));stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.lr .re{font-size:40px;line-height:1}
+.lr small{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--rl,var(--gold))}
+.lr b{font-size:clamp(16px,1.4vw,20px);font-weight:600;line-height:1.2}
+.lrounds.many{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.lrounds.many .lr{padding:10px 8px}.lrounds.many .li{height:34px;margin-bottom:2px}.lrounds.many .rl{width:30px;height:30px}.lrounds.many .re{font-size:28px}.lrounds.many b{font-size:15px}
+.players{text-align:left}
+.players .ph{display:flex;align-items:flex-end;gap:20px}
+.pc{display:flex;flex-direction:column;line-height:1}
+.pc h2{margin:0 0 6px;font-size:22px;font-weight:700}
+.pc b{font-size:clamp(46px,4.6vw,60px);font-weight:800;letter-spacing:-.03em}
+.btn.ol,html[data-theme=wbd] .btn.ol{flex:1;background:transparent;border:1.5px solid #b4c8ff73;color:#c4d6ff;box-shadow:none;font-weight:500;font-size:17px;padding:14px 16px;border-radius:14px}
+#lteams{margin-top:14px;max-height:30vh;padding:2px}
+.trow{background:#fff;border-radius:16px;padding:6px 6px 6px 18px;margin:0 0 8px;gap:12px;color:#0b1530;box-shadow:0 4px 14px #0003}
+.trow .dot{width:14px;height:14px}
+.trow input{background:transparent;padding:10px 0;font-weight:600;color:#0b1530}
+.trow .phi{color:#0b1530;opacity:.5}
+.trow .ibtn{background:transparent;color:#0b1530;width:40px;height:40px}.trow .ibtn:hover{background:#0000000d}
+.trow .ibtn svg{stroke-width:2.2}
+.waitp{text-align:center;opacity:.6}
+.cta{flex-direction:column;align-items:stretch;gap:12px;margin-top:22px}
+.cta .btn.big{width:100%}
+.cta2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+body:not(.webapp) .cta2{grid-template-columns:1fr}
+.note{margin:14px auto 0;text-align:center;font-size:14px;opacity:.55}
+html[data-theme=wbd] .lr{background:rgba(255,255,255,.05);border-color:rgba(160,190,255,.2)}
+html[data-theme=wbd]{--rl:#9cc0ff}
+.flashm{position:fixed;left:50%;top:18px;transform:translate(-50%,-30px);opacity:0;z-index:9998;background:#fff;color:#0b1530;font-weight:600;padding:10px 18px;border-radius:999px;box-shadow:0 8px 24px #0006;transition:.25s;pointer-events:none}
+.flashm.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:760px){
+ .lobby{gap:14px;padding-top:4px}
+ .joinp{width:min(100%,330px);margin:0 auto;padding:16px 18px}
+ .qr svg,.qr img{max-width:210px}
+ .jl{font-size:14px;margin-top:8px}.url{font-size:16px}
+ .gc{margin-top:10px;padding-top:8px}.gc span{font-size:13px}.gc b{font-size:38px}
+ h1.title{font-size:40px;margin-bottom:4px}.sub{font-size:15px;margin-bottom:14px}
+ .lrounds{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+ .lr{padding:14px 8px 12px}.lr .li{height:42px}.lr .rl{width:40px;height:40px}.lr b{font-size:16px}
+ .lrounds.many{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pc h2{font-size:20px}.pc b{font-size:48px}
+ .btn.ol,html[data-theme=wbd] .btn.ol{font-size:16px;padding:13px 10px}
+ #lteams{max-height:none}
+ .note{display:none}
+}
+.lobby{min-height:0}
+.side{max-height:100%;overflow:auto;padding:4px 2px 8px;scrollbar-width:none}
+.side::-webkit-scrollbar{display:none}
+#lteams{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;max-height:28vh;overflow:auto}
+#lteams .trow{margin:0}#lteams .waitp{grid-column:1/-1}
+.trow input:focus-visible{outline:none}.trow:focus-within{box-shadow:0 0 0 3px #5b8ef8,0 4px 14px #0003}
+.lrounds.many~h1.title,.side:has(.lrounds.many) h1.title{font-size:clamp(44px,5.6vw,88px)}
+@media (max-width:760px){.side{max-height:none;overflow:visible}#lteams{grid-template-columns:1fr;max-height:none}}
+.lrounds.m3{grid-template-columns:repeat(3,minmax(0,1fr))}
 </style>
 </head>
 <body>
@@ -446,7 +551,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
       <button class="ibtn" id="bMusic" title="Music (M)" aria-label="Music on or off"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
       <button class="ibtn" id="bSfx" title="Sound effects (S)" aria-label="Sound effects on or off"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>
       <button class="ibtn" id="bFull" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
-      <button class="ibtn" id="bSet" title="Host controls (H)" aria-label="Host controls"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="7" cy="18" r="2" fill="currentColor"/></svg></button>
+      <button class="ibtn" id="bSet" title="Host controls (H)" aria-label="Host controls"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <button class="ibtn" id="bShare" title="Share the join link" aria-label="Share the join link" hidden><svg viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 13.3 7.4 4M15.7 6.8l-7.4 4"/></svg></button>
     </div>
   </header>
   <main id="stage" class="stage"><p style="margin:auto">Loading the quiz…</p></main>
@@ -3153,7 +3259,7 @@ function navInfo(){const s=STEPS[cur()],lob=s.t==='lobby';let cnt='';
   if(lob)cnt=`${S.teams.length} ${S.teams.length===1?'player':'players'} joined`;
   return{next:lob?'Start the show':($('#nextBtn')?.textContent||'Next'),where:lob?'Lobby':[$('#where')?.textContent,$('#qn')?.textContent].filter(Boolean).join(' · '),cnt,ack:NET.ack||0,back:!lob}}
 function remoteNav(){if(!NET.on||NET.mode!=='cloud')return;const n=navInfo(),j=JSON.stringify(n);if(j===NET.lastNav)return;NET.lastNav=j;fbReq('PUT','state/nav',n).catch(()=>{})}
-function navLabel(){setTimeout(remoteNav,0);const s=STEPS[cur()],b=$('#nextBtn'),lob=s.t==='lobby';b.hidden=lob;$('#backBtn').hidden=lob;if(lob)return;
+function navLabel(){setTimeout(remoteNav,0);const s=STEPS[cur()],b=$('#nextBtn'),lob=s.t==='lobby';b.hidden=lob;$('#backBtn').hidden=lob;$('#bShare').hidden=!(lob&&NET.on&&NET.url&&(NET.mode!=='cloud'||NET.page));if(lob)return;
   const nx=STEPS[cur()+1]||{};const after=nx.t==='intro'?'Next round':nx.t==='tie'?'Tie-breaker':nx.t==='board'?'Scoreboard':nx.t==='podium'?'Final results':'Next question';
   let l='Next';
   if(s.t==='intro')l='Let’s go';
@@ -3166,20 +3272,26 @@ function navLabel(){setTimeout(remoteNav,0);const s=STEPS[cur()],b=$('#nextBtn')
 function posLabel(p){if(p.t==='tie')return'(tie-breaker)';if(p.t==='podium')return'(podium)';return`(Round ${p.ri+1}${p.qi!=null?', Q'+(p.qi+1):''})`}
 function lobby(){
   const cl=NET.mode==='cloud',shown=cl?NET.page.replace(/^https?:\/\//,'').replace(/\/$/,''):NET.url.replace(/^http:\/\//,'');
-  const join=!NET.on?(TH===THEMES.christmas?TREE:HERO()):cl&&!NET.page?`<div class="joinp"><p class="url">Online joining is on</p><p class="jl">Add the join page address in host controls (press H) to show the QR code.</p></div>`:`<div class="joinp"><div class="qr">${qrSvg(NET.url)}</div><p class="jl">Scan to join, or go to</p><p class="url">${esc(shown)}</p>${cl?`<p class="jl">Game code <b>${esc(NET.game)}</b></p>`:''}</div>`;
+  const join=!NET.on?(TH===THEMES.christmas?TREE:HERO()):cl&&!NET.page?`<div class="joinp"><p class="url">Online joining is on</p><p class="jl">Add the join page address in host controls (press H) to show the QR code.</p></div>`:`<div class="joinp"><div class="qr">${qrSvg(NET.url)}</div><p class="jl">Scan to join, or go to</p><p class="url">${esc(shown)}</p>${cl?`<div class="gc"><span>Game code</span><b>${esc(NET.game)}</b></div>`:''}</div>`;
   $('#stage').innerHTML=`<div class="lobby"><div class="hero">${join}</div><div class="side"><h1 class="title">${esc(QTITLE)}</h1><p class="sub">${R.length} round${R.length===1?'':'s'} · ${NQ} questions${DATA.tiebreak?' · 1 tie-breaker':''}</p>
-  <div class="lrounds">${R.map((r,i)=>`<div class="lr" style="animation-delay:${.15+i*.1}s"><span class="li">${esc(r.icon||TH.icons[i%TH.icons.length])}</span><span><small>Round ${i+1}</small>${esc(r.title)}</span></div>`).join('')}</div>
-  <div class="panel"><div class="ph"><h2>${NET.on?`Players <span id="pcount">${S.teams.length}</span>`:'Teams'}</h2><button class="btn sm ghost" id="addT">${NET.on?'Add player without phone':'Add team'}</button></div><div id="lteams"></div></div>
-  <div class="cta">${NQ?'':'<p class="note">This quiz has no questions yet. Open Quiz setup to add some.</p>'}<button class="btn big" id="startB"${NQ?'':' disabled'}>Start the show</button><button class="btn ghost" id="setupB">Quiz setup</button><a class="btn ghost" id="homeB" href="./">⌂ Home</a>${resumePos?`<button class="btn ghost" id="resB">Resume ${posLabel(resumePos)}</button>`:''}</div>
-  <p class="note">${NET.on?'Players answer on their phones and scoring is automatic.':'Teams show their answer by shape or colour, and you tap it in.'} Correct answers score up to 1,000 points, and faster answers score more. Press <kbd>H</kbd> for host controls.</p></div></div>`;
+  <div class="lrounds${R.length>4?' many':''}${R.length>4&&R.length%4&&R.length%3===0?' m3':''}">${R.map((r,i)=>`<div class="lr" style="animation-delay:${.15+i*.1}s"><span class="li">${rIcon(r,i)}</span><small>Round ${i+1}</small><b>${esc(r.title)}</b></div>`).join('')}</div>
+  <div class="players"><div class="ph"><div class="pc"><h2>${NET.on?'Players':'Teams'}</h2><b id="pcount">${S.teams.length}</b></div><button class="btn ghost ol" id="addT">${NET.on?'Add player without phone':'Add team'}</button></div><div id="lteams"></div></div>
+  <div class="cta">${NQ?'':'<p class="note">This quiz has no questions yet. Open Quiz setup to add some.</p>'}<button class="btn big" id="startB"${NQ?'':' disabled'}>Start the show</button>${resumePos?`<button class="btn ghost" id="resB">Resume ${posLabel(resumePos)}</button>`:''}<div class="cta2"><button class="btn ghost" id="setupB">${gl('sliders')}Quiz setup</button><a class="btn ghost" id="homeB" href="./">${gl('house')}Home</a></div></div>
+  <p class="note">Faster right answers score more · Press <kbd>H</kbd> for host controls</p></div></div>`;
   lteams();
   $('#addT').onclick=()=>{addTeam();lteams();const ins=$$('#lteams input');ins[ins.length-1]?.focus()};
   $('#startB').onclick=()=>startGame(false);$('#setupB').onclick=setupOpen;
   if(resumePos)$('#resB').onclick=()=>startGame(true);
   if(A.ctx)song('jingle')}
+
+/* 1.3: share the join link from the lobby (share sheet on phones, copy on laptops) */
+async function shareJoin(){const url=NET.url;if(!url)return;const d={title:QTITLE,text:`Join ${QTITLE}${NET.game?' · game code '+NET.game:''}`,url};
+  try{if(navigator.share){await navigator.share(d);return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);flashMsg('Join link copied')}catch(e){flashMsg(url)}}
+function flashMsg(t){let el=$('#flashm');if(!el){el=document.createElement('div');el.id='flashm';el.className='flashm';document.body.appendChild(el)}el.textContent=t;el.classList.add('on');clearTimeout(flashMsg.t);flashMsg.t=setTimeout(()=>el.classList.remove('on'),1800)}
 function lteams(){const box=$('#lteams');if(!box)return;const pc=$('#pcount');if(pc)pc.textContent=S.teams.length;
   if(NET.on&&!S.teams.length){box.innerHTML='<p class="waitp">Waiting for players to join…</p>';return}
-  box.innerHTML=S.teams.map(t=>`<div class="trow" style="--tc:${tcol(t)}"><span class="dot"></span>${t.pid?PHONE:''}<input value="${esc(t.name)}" data-id="${t.id}" aria-label="Player name" maxlength="28">${teamOn()?`<select class="tsel" data-team="${t.id}" aria-label="Team for ${esc(t.name)}" style="--tm:${TEAMC[t.team|0]}">${tnames().map((n,i)=>`<option value="${i}"${(t.team|0)===i?' selected':''}>${esc(n)}</option>`).join('')}</select>`:''}<button class="ibtn" data-del="${t.id}" aria-label="Remove ${esc(t.name)}" ${S.teams.length<2&&!NET.on?'disabled':''}><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`).join('');
+  box.innerHTML=S.teams.map(t=>`<div class="trow" style="--tc:${NET.on&&!teamOn()?'#30d158':tcol(t)}"><span class="dot"></span>${t.pid?PHONE:''}<input value="${esc(t.name)}" data-id="${t.id}" aria-label="Player name" maxlength="28">${teamOn()?`<select class="tsel" data-team="${t.id}" aria-label="Team for ${esc(t.name)}" style="--tm:${TEAMC[t.team|0]}">${tnames().map((n,i)=>`<option value="${i}"${(t.team|0)===i?' selected':''}>${esc(n)}</option>`).join('')}</select>`:''}<button class="ibtn" data-del="${t.id}" aria-label="Remove ${esc(t.name)}" ${S.teams.length<2&&!NET.on?'disabled':''}><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`).join('');
   box.querySelectorAll('input').forEach(i=>i.oninput=()=>{const t=S.teams.find(x=>x.id==i.dataset.id);if(t){t.name=i.value.trim()||'Team';save()}});
   box.querySelectorAll('[data-team]').forEach(i=>i.onchange=()=>{const t=S.teams.find(x=>x.id==i.dataset.team);if(t){t.team=+i.value;i.style.setProperty('--tm',TEAMC[t.team]);save()}});
   box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{removeTeam(b.dataset.del);lteams()})}
@@ -3675,6 +3787,70 @@ async function loadMusic(){MUSIC.url=null;MUSIC.name='';const src=S.settings.src
   if(src==='mine'){try{const f=await IDB.get('music');if(f&&f.blob){MUSIC.url=URL.createObjectURL(f.blob);MUSIC.name=f.name}}catch(e){}}
   BG.els.forEach(e=>{try{e.pause()}catch(x){}});BG.els=[];BG.act=null;BG.on=false;
   if(S.settings.src==='none'&&S.settings.music){S.settings.music=false;save();updTools()}}
+
+/* 1.3: SF Symbol-style glyphs (white on a coloured tile) instead of emoji */
+const GL={stack:'<path d="M12 3 3 7.5l9 4.5 9-4.5z" fill="currentColor"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/>',
+ pencil:'<path d="M4 20l1.2-4.6L16.4 4.2a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z" fill="currentColor"/>',
+ plus:'<path d="M12 5v14M5 12h14" stroke-width="2.8"/>',
+ palette:'<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.1-.9-1.4-.9-2.4 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.7 17 3 12 3z" fill="currentColor" stroke="none"/><circle cx="7.6" cy="11" r="1.4" fill="#0006" stroke="none"/><circle cx="10" cy="7.2" r="1.4" fill="#0006" stroke="none"/><circle cx="14.6" cy="7.2" r="1.4" fill="#0006" stroke="none"/>',
+ note:'<path d="M9 17.5V5.5l11-2.2v12"/><circle cx="6.5" cy="17.5" r="2.6" fill="currentColor"/><circle cx="17.5" cy="15.3" r="2.6" fill="currentColor"/>',
+ clock:'<circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/>',
+ people:'<circle cx="8.5" cy="8" r="3.2" fill="currentColor"/><path d="M2.8 19.5c.4-3.6 2.8-5.6 5.7-5.6s5.3 2 5.7 5.6z" fill="currentColor"/><circle cx="16.5" cy="9" r="2.6" fill="currentColor"/><path d="M15.4 13.9c3.2-.4 5.4 1.5 5.8 4.6h-5" fill="currentColor"/>',
+ bolt:'<path d="M13.5 2 4.5 13.6H11L10 22l9-11.6h-6.5z" fill="currentColor" stroke="none"/>',
+ phone:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.8"/><path d="M10.8 18.6h2.4"/>',
+ printer:'<path d="M7 8V3.5h10V8"/><rect x="3.3" y="8" width="17.4" height="8.4" rx="2" fill="currentColor"/><path d="M7.2 13.2h9.6v7.3H7.2z" fill="#0000" stroke="currentColor"/>',
+ chart:'<path d="M5.5 20v-8M12 20V4.5M18.5 20v-5.5" stroke-width="3"/>',
+ doc:'<path d="M14 3H7.2A2.2 2.2 0 0 0 5 5.2v13.6A2.2 2.2 0 0 0 7.2 21h9.6a2.2 2.2 0 0 0 2.2-2.2V8z"/><path d="M14 3v5h5M9 13h6M9 16.8h6"/>',
+ play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',
+ stop:'<rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor" stroke="none"/>',
+ copy:'<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.4"/><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H6.2A2.2 2.2 0 0 0 4 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2h2.3"/>',
+ up:'<path d="M12 14.5V3M7.5 7.3 12 2.8l4.5 4.5"/><path d="M8 10H6.5A2.5 2.5 0 0 0 4 12.5v6A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-6a2.5 2.5 0 0 0-2.5-2.5H16"/>',
+ down:'<path d="M12 3v11.5M7.5 10 12 14.5l4.5-4.5"/><path d="M4.5 15v3.5A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5V15"/>',
+ scale:'<path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7 2.5 13a2.6 2.6 0 0 0 5 0zM19 7l-2.5 6a2.6 2.6 0 0 0 5 0z"/>',
+ spark:'<path d="M11 2.5l1.9 5.6L18.5 10l-5.6 1.9L11 17.5l-1.9-5.6L3.5 10l5.6-1.9z" fill="currentColor" stroke="none"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="currentColor" stroke="none"/>',
+ help:'<path d="M9 9.2a3 3 0 1 1 4.4 2.6c-.9.5-1.4 1.1-1.4 2.2"/><circle cx="12" cy="17.6" r="1.3" fill="currentColor" stroke="none"/>',
+ redo:'<path d="M19.5 12.5a7.5 7.5 0 1 1-2.2-5.8"/><path d="M19.5 3.8v4.6h-4.6"/>',
+ clip:'<rect x="5" y="4.5" width="14" height="17" rx="2.6"/><path d="M9 3h6v3H9z" fill="currentColor"/><path d="M8.8 11.5h6.4M8.8 15.5h4.4"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+ pic:'<rect x="3.5" y="5" width="17" height="14" rx="2.6"/><circle cx="9" cy="10" r="1.7" fill="currentColor"/><path d="m4 17.5 5-4.6 3.8 3.3 2.8-2.4 4.4 3.7"/>',
+ grid:'<rect x="4" y="4" width="7" height="7" rx="1.8" fill="currentColor"/><rect x="13" y="4" width="7" height="7" rx="1.8" fill="currentColor"/><rect x="4" y="13" width="7" height="7" rx="1.8" fill="currentColor"/><rect x="13" y="13" width="7" height="7" rx="1.8" fill="currentColor"/>',
+ keys:'<rect x="2.5" y="6" width="19" height="12" rx="2.6"/><path d="M6.5 10h.01M10.2 10h.01M13.8 10h.01M17.5 10h.01M7.5 14h9" stroke-width="2.4"/>',
+ order:'<path d="M8 4v16M4.5 7.5 8 4l3.5 3.5M16 20V4M12.5 16.5 16 20l3.5-3.5"/>',
+ target:'<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',
+ gear:'<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ share:'<circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 13.3 7.4 4M15.7 6.8l-7.4 4"/>',
+ house:'<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5"/>',
+ sliders:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>'};
+const EMO2GL={'📚':'stack','✏️':'pencil','➕':'plus','＋':'plus','🎨':'palette','🎵':'note','⏱️':'clock','👥':'people','⚡':'bolt','📱':'phone','🖨️':'printer','📊':'chart','📄':'doc','▶':'play','⏹':'stop','⧉':'copy','⬆️':'up','⬇️':'down','⚖️':'scale','✨':'spark','❓':'help','⟳':'redo','📋':'clip','🔗':'link','🖼':'pic','🔤':'grid','⌨️':'keys','↕️':'order','🎯':'target'};
+const gl=(n,c='')=>`<svg class="gl${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true">${GL[n]||''}</svg>`;
+/* round tiles: outline pictures, chosen from the round name first, then its emoji */
+const RL={globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
+ scope:'<path d="M4.5 21h15"/><path d="M8.2 3.2l3 1.3-3.4 7.8-3-1.3z"/><path d="M9.7 8.5l3.6 1.6"/><path d="M6.4 12.4l-.7 1.6"/><path d="M4 16.5h7.5"/><path d="M13 21a6.2 6.2 0 0 0 2.6-11"/><path d="M8.2 3.2l.5-1.1 3 1.3-.5 1.1"/>',
+ note:'<path d="M9 17.5V5.5l11-2.2v12"/><circle cx="6.5" cy="17.5" r="2.6"/><circle cx="17.5" cy="15.3" r="2.6"/>',
+ ball:'<circle cx="12" cy="12" r="9"/><path d="m12 7.6 4 2.9-1.5 4.7h-5L8 10.5z"/><path d="M12 7.6V3.2M16 10.5l4.2-1.4M14.5 15.2l2.6 3.6M9.5 15.2l-2.6 3.6M8 10.5 3.8 9.1"/>',
+ book:'<path d="M12 6.5C10.5 5 8 4.5 4 4.5v14c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-14c-4 0-6.5.5-8 2z"/><path d="M12 6.5v14"/>',
+ bulb:'<path d="M9.2 18h5.6M10.2 21h3.6"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.2 2.2h4.8c.1-.9.5-1.6 1.2-2.2A6 6 0 0 0 12 3z"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+ film:'<rect x="3" y="4.5" width="18" height="15" rx="2.2"/><path d="M7.5 4.5v15M16.5 4.5v15M3 9.5h4.5M3 14.5h4.5M16.5 9.5H21M16.5 14.5H21"/>',
+ food:'<path d="M7 3v8M4.8 3v5.2a2.2 2.2 0 0 0 4.4 0V3M7 11v10"/><path d="M17.5 21V3c-2.2 1.6-3.3 4.2-3.3 7.4V14h3.3"/>',
+ chart:'<path d="M4 20h16"/><path d="M6.5 20v-7h3v7M10.5 20V6h3v14M14.5 20v-9.5h3V20"/>',
+ puzzle:'<path d="M5 8h3.5a2 2 0 1 1 4 0H16v3.5a2 2 0 1 1 0 4V19h-3.5a2 2 0 1 0-4 0H5v-3.5a2 2 0 1 0 0-4z"/>',
+ rocket:'<path d="M12 2.8c3 2.2 4.5 5.4 4.5 9.2l-1.8 4.5H9.3L7.5 12c0-3.8 1.5-7 4.5-9.2z"/><circle cx="12" cy="9.5" r="1.8"/><path d="M7.8 13.5 5 16.5l.8 3 3-1.6M16.2 13.5l2.8 3-.8 3-3-1.6M10.5 19.5 12 22l1.5-2.5"/>',
+ palette:'<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.1-.9-1.4-.9-2.4 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.7 17 3 12 3z"/><circle cx="7.6" cy="11" r="1.2"/><circle cx="10" cy="7.2" r="1.2"/><circle cx="14.6" cy="7.2" r="1.2"/>',
+ flask:'<path d="M9.5 3h5M10.5 3v6L5 18.6A1.6 1.6 0 0 0 6.4 21h11.2a1.6 1.6 0 0 0 1.4-2.4L13.5 9V3"/><path d="M7.4 15h9.2"/>',
+ cell:'<circle cx="12" cy="12" r="8.6"/><circle cx="10.5" cy="10.8" r="3.2"/><circle cx="16" cy="15.8" r="1"/><circle cx="7.8" cy="16.2" r=".8"/>',
+ landmark:'<path d="M3 9.5 12 4l9 5.5zM4.5 20.5h15M6 10v8M10 10v8M14 10v8M18 10v8"/>',
+ star:'<path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.2 6L12 16.9 6.5 19.8l1.2-6L3.2 9.6l6.1-.8z"/>',
+ tv:'<rect x="3" y="6" width="18" height="12.5" rx="2.2"/><path d="m8.5 2.8 3.5 3.2 3.5-3.2M8 21.2h8"/>',
+ animal:'<circle cx="6" cy="10" r="2"/><circle cx="10" cy="5.8" r="2"/><circle cx="14" cy="5.8" r="2"/><circle cx="18" cy="10" r="2"/><path d="M12 11.5c-2.6 0-5.5 3.4-5.5 6 0 2 1.6 2.8 3.3 2.3 1-.3 1.5-.6 2.2-.6s1.2.3 2.2.6c1.7.5 3.3-.3 3.3-2.3 0-2.6-2.9-6-5.5-6z"/>',
+ leaf:'<path d="M5 19c0-8.5 5.5-14 15-14 0 9.5-5.5 15-14 15"/><path d="M5 19c3-3.8 6-6.4 9.5-8.5"/>',
+ plane:'<path d="M2.8 13.6 21 6.2c.6-.2 1 .5.5.9l-7.8 7.3.4 6-2.6-4.3-4.8 1.3 1.6-2.6z"/>',
+ brain:'<path d="M9.5 4.2a3 3 0 0 0-4.3 2.6 3 3 0 0 0-1.6 4.8A3 3 0 0 0 5 16.6a3 3 0 0 0 4.5 3V4.2zM14.5 4.2a3 3 0 0 1 4.3 2.6 3 3 0 0 1 1.6 4.8 3 3 0 0 1-1.4 5 3 3 0 0 1-4.5 3V4.2z"/>'};
+const RL_KEY=[[/general|trivia|geograph|world|countr|capital|travel|map/i,'globe'],[/flow|cytomet|cell|immun|antibod/i,'cell'],[/scien|biolog|lab|microscop/i,'scope'],[/chemi|reagent/i,'flask'],[/music|song|band|sing/i,'note'],[/sport|football|soccer|olymp|cricket|rugby|tennis|golf/i,'ball'],[/histor|ancient|king|queen|war/i,'landmark'],[/book|liter|word|language|spell|poet/i,'book'],[/film|movie|cinema|oscar/i,'film'],[/tv|telev|show|celeb/i,'tv'],[/food|drink|kitchen|cook|eat/i,'food'],[/business|company|market|sales|finance|money/i,'chart'],[/space|planet|astro|rocket/i,'rocket'],[/art|paint|design/i,'palette'],[/animal|nature|wildlife|pet/i,'animal'],[/plant|garden|environment|green/i,'leaf'],[/puzzle|logic|riddle|brain/i,'puzzle'],[/flight|holiday|airport/i,'plane']];
+const RL_EMO={'🌍':'globe','🌎':'globe','🌏':'globe','🗺️':'globe','🔬':'scope','🧪':'flask','🧫':'cell','🎵':'note','🎶':'note','⚽':'ball','🏆':'star','⭐':'star','🌟':'star','📚':'book','📖':'book','💡':'bulb','🎯':'target','🎬':'film','📺':'tv','🍕':'food','🍔':'food','📊':'chart','🧩':'puzzle','🚀':'rocket','🎨':'palette','🏛️':'landmark','🐾':'animal','🌿':'leaf','✈️':'plane','🧠':'brain'};
+function rIcon(r,i){const e=r.icon||TH.icons[i%TH.icons.length],k=(RL_KEY.find(([re])=>re.test(r.title||''))||[])[1];
+  const n=TH===THEMES.wbd||TH===THEMES.office?(k||RL_EMO[e]):null;
+  return n?`<svg class="rl" viewBox="0 0 24 24" aria-hidden="true">${RL[n]}</svg>`:`<span class="re">${esc(e)}</span>`}
 /* ---------- quiz setup (1.2): iPhone-style menus you tap through ---------- */
 const SU={stack:[{p:'root'}],draft:null,err:'',busy:false,edit:null,dirty:false,msg:''};
 const CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>';
@@ -3687,7 +3863,7 @@ function suNav(p,a={}){SU.stack.push({p,...a});SU.err='';SU.msg='';setupDraw();$
 function suBack(n=1){for(let i=0;i<n&&SU.stack.length>1;i++)SU.stack.pop();SU.err='';SU.msg='';SU.edit=null;setupDraw()}
 function quizSummary(d){const n=LIB.count(d);return`${d.rounds.filter(r=>r.questions.length).length} round${d.rounds.length===1?'':'s'} · ${n} question${n===1?'':'s'}${d.tiebreak?' · tie-breaker':''}`}
 /* list cells */
-const cell=(o)=>`<${o.tag||'button'} class="cell${o.cls?' '+o.cls:''}"${o.go?` data-go="${o.go}"`:''}${o.act?` data-act="${o.act}"`:''}${o.arg!=null?` data-arg="${esc(o.arg)}"`:''}${o.forr?` for="${o.forr}"`:''}>${o.icon?`<span class="ci" style="background:${o.bg||'#0a84ff'}">${o.icon}</span>`:''}<span class="ct">${esc(o.t)}${o.sub?`<small>${esc(o.sub)}</small>`:''}</span>${o.v!=null?`<span class="cv">${esc(o.v)}</span>`:''}${o.chev===false?'':CHEV}</${o.tag||'button'}>`;
+const cell=(o)=>`<${o.tag||'button'} class="cell${o.cls?' '+o.cls:''}"${o.go?` data-go="${o.go}"`:''}${o.act?` data-act="${o.act}"`:''}${o.arg!=null?` data-arg="${esc(o.arg)}"`:''}${o.forr?` for="${o.forr}"`:''}>${o.icon?`<span class="ci${EMO2GL[o.icon]?'':' em'}" style="--ib:${o.bg||'#0a84ff'}">${EMO2GL[o.icon]?gl(EMO2GL[o.icon]):o.icon}</span>`:''}<span class="ct">${esc(o.t)}${o.sub?`<small>${esc(o.sub)}</small>`:''}</span>${o.v!=null?`<span class="cv">${esc(o.v)}</span>`:''}${o.chev===false?'':CHEV}</${o.tag||'button'}>`;
 const tog=(id,t,on,sub)=>`<label class="cell tog"><span class="ct">${esc(t)}${sub?`<small>${esc(sub)}</small>`:''}</span><input type="checkbox" class="ios" id="${id}"${on?' checked':''}></label>`;
 const grp=(head,body,foot)=>`<div class="grp">${head?`<div class="gh">${esc(head)}</div>`:''}<div class="list">${body}</div>${foot?`<p class="gf">${foot}</p>`:''}</div>`;
 const field=(lab,html)=>`<label class="cell fldc"><span class="fl">${esc(lab)}</span>${html}</label>`;
@@ -3711,16 +3887,19 @@ function qProblem(q){const t=qtype(q);if(!q.q.trim())return'Type the question.';
 /* pictures are shrunk so they fit in the browser's storage */
 function shrinkPic(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,960/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.74))};im.onerror=()=>no(new Error('That picture could not be opened.'));im.src=u})}
-function navBar(title){const root=SU.stack.length<2;return`<div class="nav"><span class="nl">${root?'':`<button class="nb" data-back>‹ ${esc(SU.stack.length>2?'Back':'Setup')}</button>`}</span><h2>${esc(title)}</h2><span class="nr"><button class="nb done" data-done>Done</button></span></div>`}
+const BCHEV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg>';
+function navBar(title){const root=SU.stack.length<2;return`<div class="nav"><span class="nl">${root?`<button class="nb bk" data-close aria-label="Close setup">${BCHEV}</button>`:`<button class="nb bk" data-back aria-label="Back">${BCHEV}<span>${esc(SU.stack.length>2?'Back':'Setup')}</span></button>`}</span><h2>${esc(title)}</h2><span class="nr"><button class="nb done" data-done>Done</button></span></div>`}
 function setupDraw(){const box=$('#setup .su-in'),P=suPage(),fn=PAGES[P.p]||PAGES.root,r=fn(P);
   box.innerHTML=navBar(r.title)+`<div class="pg">${SU.msg?`<p class="su-ok">${esc(SU.msg)}</p>`:''}${r.html}${SU.err?`<p class="su-err">${esc(SU.err)}</p>`:''}</div>`;
-  box.querySelector('[data-back]')?.addEventListener('click',()=>suBack());box.querySelector('[data-done]').onclick=setupClose;
+  box.querySelector('[data-back]')?.addEventListener('click',()=>suBack());box.querySelector('[data-close]')?.addEventListener('click',setupClose);box.querySelector('[data-done]').onclick=setupClose;
   box.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const[p,a]=[b.dataset.go,b.dataset.arg];suNav(p,a!=null?{a}:{})}));
   if(r.wire)r.wire(box,P)}
+const APPLOGO='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>';
+const heroIcon=()=>TH===THEMES.wbd?`<div class="h1i logo">${APPLOGO}</div>`:`<div class="h1i">${esc(TH.emoji||'✓')}</div>`;
 const PAGES={};
 PAGES.root=()=>{const x=LIB.idx(),st=S.settings,th=THEMES[st.theme]||THEMES.wbd,src={theme:'Theme music',party:'Party track',mine:'My music',none:'Off'}[st.src]||'';
-  return{title:'Quiz setup',html:`<div class="hero1"><div class="h1i">${esc(TH.emoji||'✓')}</div><b>${esc(QTITLE)}</b><span>${quizSummary(DATA)}${x.active?'':' · sample quiz'}</span></div>`+
-  grp('Quiz',cell({icon:'📚',bg:'#0a84ff',t:'My quizzes',v:String(x.list.length||''),go:'lib'})+cell({icon:'✏️',bg:'#ff9f0a',t:'Edit questions',go:'rounds',arg:x.active||'sample'})+cell({icon:'➕',bg:'#30d158',t:'Add questions',sub:'Upload a file, paste text, or make them from a document',go:'add'}))+
+  return{title:'Quiz setup',html:`<div class="hero1">${heroIcon()}<b>${esc(QTITLE)}</b><span>${quizSummary(DATA)}${x.active?'':' · sample quiz'}</span></div>`+
+  grp('Quiz',cell({icon:'📚',bg:'#0a84ff',t:'My quizzes',v:String(x.list.length||''),go:'lib'})+cell({icon:'✏️',bg:'#ff9f0a',t:'Edit questions',go:'rounds',arg:x.active||'sample'})+cell({icon:'➕',bg:'#30d158',t:'Add questions',sub:'Upload a file, paste text, or make them',go:'add'}))+
   grp('Show',cell({icon:'🎨',bg:'#bf5af2',t:'Theme',v:th.name,go:'theme'})+cell({icon:'🎵',bg:'#ff375f',t:'Music',v:src,go:'music'})+cell({icon:'⏱️',bg:'#64d2ff',t:'Game options',v:st.timer?st.timer+' s':'No timer',go:'game'})+cell({icon:'👥',bg:'#30d158',t:'Teams',v:st.teamMode?tnames().length+' teams':'Off',go:'teams'})+cell({icon:'⚡',bg:'#ffd60a',t:'Power-ups',v:[st.dbl&&'2×',st.bonus&&'Streak'].filter(Boolean).join(' · ')||'Off',go:'power'}))+
   grp('More',cell({icon:'📱',bg:'#5e5ce6',t:'Self-paced practice',sub:'People play on their own, any time',go:'self'})+cell({icon:'🖨️',bg:'#8e8e93',t:'Print answer sheet',act:'print',chev:false})+cell({icon:'📊',bg:'#8e8e93',t:'Results report',sub:'After a game: save as PDF',act:'report',chev:false})),
   wire(b){b.querySelector('[data-act=print]').onclick=printSheet;b.querySelector('[data-act=report]').onclick=report}}};
@@ -3740,7 +3919,7 @@ PAGES.quiz=P=>{const x=LIB.idx(),e=x.list.find(q=>q.id===P.a);if(!e){return{titl
     b.querySelector('[data-act=del]').onclick=()=>{if(SU.armed!==P.a){SU.armed=P.a;return setupDraw()}SU.armed=null;const was=LIB.idx().active===P.a;LIB.del(P.a);if(was)SU.dirty=true;suBack()}}}};
 PAGES.rounds=P=>{const{id,d}=workQuiz(P.a);P.a=id;
   return{title:'Questions',html:grp('',field('Quiz name',`<input id="qzT" value="${esc(d.title||'')}" maxlength="60" placeholder="My quiz">`))+
-    grp('Rounds',d.rounds.map((r,ri)=>cell({icon:esc(r.icon||TH.icons[ri%TH.icons.length]),bg:'#ffffff1f',t:r.title||'Round '+(ri+1),v:String(r.questions.length),go:'round',arg:ri})).join('')+cell({icon:'＋',bg:'#30d158',t:'Add round',act:'addr',chev:false}))+
+    grp('Rounds',d.rounds.map((r,ri)=>cell({icon:rIcon(r,ri),bg:'#ffffff1f',t:r.title||'Round '+(ri+1),v:String(r.questions.length),go:'round',arg:ri})).join('')+cell({icon:'＋',bg:'#30d158',t:'Add round',act:'addr',chev:false}))+
     grp('',cell({icon:'⚖️',bg:'#ff9f0a',t:'Tie-breaker',v:d.tiebreak?fmtN(d.tiebreak.a)+(d.tiebreak.unit?' '+d.tiebreak.unit:''):'None',go:'tie'}),'The tie-breaker is a number question. The closest guess breaks a tie on the podium.'),
   wire(b){b.querySelector('#qzT').onchange=e=>{d.title=e.target.value.trim();saveWork(id,d)};
     b.querySelector('[data-act=addr]').onclick=()=>{d.rounds.push({title:'Round '+(d.rounds.length+1),icon:'',questions:[]});saveWork(id,d);suNav('round',{a:d.rounds.length-1})}}}};
@@ -3920,6 +4099,7 @@ function toggleMusic(){S.settings.music=!S.settings.music;audio();applyVol();sav
 function toggleSfx(){S.settings.sfx=!S.settings.sfx;audio();applyVol();save();updTools()}
 function full(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen()}catch(e){}}
 $('#bMusic').onclick=toggleMusic;$('#bSfx').onclick=toggleSfx;$('#bFull').onclick=full;
+$('#bShare').onclick=shareJoin;
 $('#bSet').onclick=()=>drawer(!$('#drawer').classList.contains('open'));
 $('#nextBtn').onclick=()=>{audio();next()};$('#backBtn').onclick=back;
 $('#stage').addEventListener('click',e=>{const p=e.target.closest('[data-t]');if(p){if(p.dataset.m!=null)pick(+p.dataset.t,'',{m:+p.dataset.m});else pick(+p.dataset.t,+p.dataset.o);return}
@@ -4019,7 +4199,7 @@ if(location.hash==='#setup'||location.hash==='#lib'){const pg=location.hash==='#
 /* ---------- WBD Quiz app (online copy only): Home link, offline support, new version banner ----------
    Every few minutes (and when the app comes back to the front) it reads version.json next to the app.
    If a newer version is live a banner offers it, but only in the lobby or setup, never during the show. */
-const APP_VERSION='1.2',APP_DATE='17 Dec 2026',APP_ON=/^https?:$/.test(location.protocol);
+const APP_VERSION='1.3',APP_DATE='18 Dec 2026',APP_ON=/^https?:$/.test(location.protocol);
 const verNum=v=>String(v||'').split('.').map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let updVer=null,updLast=0;

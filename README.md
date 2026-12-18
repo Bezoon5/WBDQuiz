@@ -24,6 +24,8 @@ together, and bump `CACHE` in `sw.js`. `node scripts/check-version.js` checks th
 
 Live answers go through Firebase Realtime Database (`games/{CODE}/…`).
 
+**Version 1.3** (18 Dec 2026): design pass. Quiz setup uses large-title iPhone-style grouped lists with SF-style icons, and the lobby has a QR card with a big game code, round tiles, a big player count, player pills, and a share button.
+
 **Version 1.2**
 - **My quizzes:** keep several quizzes in the browser, duplicate them, and export or import them as `.wbdquiz` files.
 - **Question types:** multiple choice, type the answer (small typos are accepted), put in order, and closest number. Any question can show a picture on the big screen.
