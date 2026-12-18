@@ -24,6 +24,8 @@ together, and bump `CACHE` in `sw.js`. `node scripts/check-version.js` checks th
 
 Live answers go through Firebase Realtime Database (`games/{CODE}/…`).
 
+**Version 1.4** (18 Dec 2026): question-mark logo across the app icon, Home Screen, setup, join page and favicon; a preloaded Family Christmas Quiz (4 rounds, easy, plays in the Christmas theme).
+
 **Version 1.3** (18 Dec 2026): design pass. Quiz setup uses large-title iPhone-style grouped lists with SF-style icons, and the lobby has a QR card with a big game code, round tiles, a big player count, player pills, and a share button.
 
 **Version 1.2**
